@@ -5,8 +5,8 @@ metadata:
 spec:
   agentRef: omp-coder
   source:
-    repository: https://github.com/devfile-samples/devfile-sample-go-basic.git
-    revision: 361ded8edab241bbc2889ab862c4919d36fdcd50
+    repository: https://github.com/k8s-autocode/docs.git
+    revision: ec3417ff4801d40cdc73b9821001c33ab435dd71
   instructions: Read README.md and report the repository purpose. Do not change files, commit, push or create a pull request.
   timeout: 15m
   startupTimeout: 10m

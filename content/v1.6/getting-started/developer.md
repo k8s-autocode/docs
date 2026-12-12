@@ -42,9 +42,9 @@ The Environment checks installed Git/tmux; it does not download them. The admini
 
 ## Run the finite Task
 
-The source is [Go basic at the pinned revision](https://github.com/devfile-samples/devfile-sample-go-basic/tree/361ded8edab241bbc2889ab862c4919d36fdcd50). Its root `devfile.yaml` uses the public `registry.devfile.io` Go parent version 1.4.0; allow that registry and its approved images through platform egress. This pins source and parent version, not every transitive image digest. No image-build or deployment command is requested by the instructions. The older source example selected a repository with an ephemeral-storage attribute; it is deliberately not reused for the persistent-storage path.
+The Task reads the [public documentation README at a pinned commit](https://github.com/k8s-autocode/docs/blob/ec3417ff4801d40cdc73b9821001c33ab435dd71/README.md) and reports the repository purpose without editing or pushing. No Git push credentials or completion helper are needed.
 
-The sample reads a public repository at a pinned commit, asks for a summary, forbids writes/push/PR, and explicitly permits no changes. It requires no Git push credentials or completion helper. Its pinned source includes a root devfile; Autocode uses native DWO checkout and validates it rather than inventing a devfile or cloning again.
+That revision has no root devfile. This example targets **v1.6.2**, not v1.6.0. Expect `status.workspace.environmentSource: PlatformDefault` and the `NativeDefaultDevfileFallback` condition reason after native checkout. This requires [working platform defaults](/v1.6/concepts/repository-devfiles/). An invalid devfile or an admission failure does **not** trigger fallback.
 
 ```sh
 kubectl apply -n "$WORKSPACE_NAMESPACE" -f codex-task.yaml

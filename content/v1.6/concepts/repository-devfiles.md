@@ -33,22 +33,16 @@ workload credentials to the Che server.
 
 ## Bootstrap and execution
 
-```mermaid
-sequenceDiagram
-  participant A as Autocode
-  participant D as DWO / project-clone
-  participant P as Final workspace Pod
-  A->>D: Initial project, bootstrap attribute, durable editor/tool contribution
-  D->>D: Clone requested revision and discover root devfile
-  alt Usable repository devfile
-    D->>D: Apply devfile and remove bootstrap attribute
-  else Completed clone with specific no-usable-devfile diagnostic
-    D-->>A: Native diagnostic
-    A->>D: Select installed defaults; preserve project and managed boundary
-  end
-  D->>P: Reconcile selected environment and editor/tool contribution
-  A->>P: Verify final container readiness and native checkout revision
-  A->>P: Add artifacts, run Runtime/Environment bootstrap and launch session
+```text
+DWO project-clone checks out the requested revision
+  ├─ Usable devfile → resolve the repository environment
+  ├─ No usable devfile diagnostic → select platform defaults
+  └─ Clone, parsing or admission error → stop and diagnose
+
+Selected environment + managed editor and tools
+  → DWO reconciles the final workspace Pod
+  → Autocode verifies the container and checkout revision
+  → Deliver artifacts, run bootstrap and launch the session
 ```
 
 A ready initial Pod or a successful project-clone exit is **not** bootstrap

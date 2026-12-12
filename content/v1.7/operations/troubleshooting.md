@@ -13,6 +13,8 @@ Inspect the owning Task/Workspace phase, Conditions, workspace/container and Pod
 | Pending references | Create the named namespace-local Agent/Runtime/Environment or approved artifact/MCP input; do not resubmit duplicate Tasks. |
 | ToolUnresolvable | Inspect exact installed provider/tag, injection pattern and collisions; safely merge a missing entry through provider tooling. |
 | Bootstrap never finishes | Inspect actual native clone/devfile diagnostics and contribution preservation; do not treat clone exit zero as final readiness. |
+| `BootstrapUpdateFailed` | Inspect the project-clone error and admission decision. Duplicate command IDs inherited from a parent devfile can prevent the update even with correct RBAC. |
+| `BootstrapFailed` after checkout | Check `bash`, `timeout`, `git`, `tmux -V` and the selected tool in the final container, not the injector. See the [Dev Spaces trial](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial). |
 | Wrong source revision | Correct the immutable request with a new object; never silently accept a fallback branch. |
 | Sandbox failure | Validate the actual CLI/kernel/security combination; never replace the requested sandbox with full access. |
 | Pod replaced/session missing | Inspect recorded launch and native recovery state; same-pod loss is not permission to replay. |

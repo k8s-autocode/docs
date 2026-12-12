@@ -328,10 +328,10 @@ startup may repeat them before launch is committed. Use staging, checksums and a
 installation when downloading executables. Check actual shared-library compatibility;
 `command -v`/executable checks alone do not prove a binary can run.
 
-Only utility bootstrap remains in the maintained examples: tmux selects a
-checksum-pinned Linux architecture-specific EL9 package, installing under
-`$HOME/.local/bin` without root. It needs its declared download/unpack tools and
-compatible runtime libraries; it is not a portable installer for arbitrary editors.
+The quickstart Environment checks for `tmux` but does not install it. Verify
+`tmux -V` in the actual development image. If it is missing, provide an image
+with tmux or a reviewed non-root Environment bootstrap compatible with the
+image's architecture and runtime libraries.
 OMP/Codex packaging and architecture selection belong to provider injectors, never
 fallback Runtime downloads. Supply a genuinely compatible editor/utility bootstrap
 for another platform; do not weaken pod security to compensate. The executor

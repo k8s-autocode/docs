@@ -68,7 +68,7 @@ OMP uses init injection; Codex uses bundle injection, including companion execut
 
 Prepare native model configuration/authentication privately before autonomous launch. Standard Codex needs no custom model endpoint. Keep native auth/config in private per-user persistent HOME or reviewed CODEX_HOME; validate login and sandbox behavior with the exact injected provider. Persistence over restart of one Workspace is not persistence into every new Task workspace. Do not mount personal credentials indiscriminately into a shared/headless namespace, commit Secrets, or use Agent parameters for keys. Namespace-wide Che mounts may reach all applicable containers. An existing approved per-user credential delivery design is a prerequisite; the quickstart does not invent one. Custom model profiles require separate protocol/model validation.
 
-The shipped Environment deliberately requires tmux/Git in the editor rather than installing utilities from unreviewed sources. If unavailable, provision a reviewed compatible editor or a reviewed immutable utility bootstrap; never reintroduce manual OMP/Codex CLI installation.
+Verify `bash`, `timeout`, `git` and `tmux -V` in the final development container. The quickstart Environment does not install utilities. In the [Dev Spaces 3.31.5 trial](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial), the default image lacked tmux even though the provider injector succeeded. Provision a compatible image or a reviewed, checksum-pinned utility bootstrap before asking developers to start work. Do not manually install OMP or Codex.
 
 ## Verify as the intended developer
 
