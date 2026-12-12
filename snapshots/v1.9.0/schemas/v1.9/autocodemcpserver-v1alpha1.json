@@ -1,0 +1,174 @@
+{
+  "apiVersion": "autocode.k8s-autocode.dev/v1alpha1",
+  "kind": "AutocodeMCPServer",
+  "schema": {
+    "description": "AutocodeMCPServer declares one reusable MCP server for Environments.",
+    "properties": {
+      "apiVersion": {
+        "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+        "type": "string"
+      },
+      "kind": {
+        "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "spec": {
+        "description": "AutocodeMCPServerSpec is an agent-neutral MCP server definition rendered by Runtime templates.",
+        "properties": {
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "command": {
+            "type": "string"
+          },
+          "env": {
+            "items": {
+              "description": "MCPValue is a header or environment entry with a literal or Secret-backed value.",
+              "properties": {
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "valueFrom": {
+                  "description": "MCPValueSource resolves a value at materialization time.",
+                  "properties": {
+                    "secretKeyRef": {
+                      "description": "SecretKeySelector selects one key of a same-namespace Secret labeled for materialization.",
+                      "properties": {
+                        "key": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "name"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "secretKeyRef"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "value and valueFrom are mutually exclusive",
+                  "rule": "!(has(self.value) && has(self.valueFrom))"
+                }
+              ]
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "headers": {
+            "items": {
+              "description": "MCPValue is a header or environment entry with a literal or Secret-backed value.",
+              "properties": {
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "valueFrom": {
+                  "description": "MCPValueSource resolves a value at materialization time.",
+                  "properties": {
+                    "secretKeyRef": {
+                      "description": "SecretKeySelector selects one key of a same-namespace Secret labeled for materialization.",
+                      "properties": {
+                        "key": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "name"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "secretKeyRef"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "value and valueFrom are mutually exclusive",
+                  "rule": "!(has(self.value) && has(self.valueFrom))"
+                }
+              ]
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "transport": {
+            "enum": [
+              "StreamableHTTP",
+              "SSE",
+              "Stdio"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transport"
+        ],
+        "type": "object",
+        "x-kubernetes-validations": [
+          {
+            "message": "Stdio servers need command (no url/headers); HTTP servers need url (no command/args/env)",
+            "rule": "self.transport == 'Stdio' ? (has(self.command) && !has(self.url) && !has(self.headers)) : (has(self.url) && !has(self.command) && !has(self.args) && !has(self.env))"
+          }
+        ]
+      }
+    },
+    "required": [
+      "spec"
+    ],
+    "type": "object"
+  },
+  "scope": "Namespaced",
+  "served": true,
+  "storage": true
+}

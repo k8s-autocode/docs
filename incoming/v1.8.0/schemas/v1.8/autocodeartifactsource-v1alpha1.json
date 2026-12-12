@@ -1,0 +1,168 @@
+{
+  "apiVersion": "autocode.k8s-autocode.dev/v1alpha1",
+  "kind": "AutocodeArtifactSource",
+  "schema": {
+    "description": "AutocodeArtifactSource delivers skills, rules, extensions and other files into workspaces.",
+    "properties": {
+      "apiVersion": {
+        "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+        "type": "string"
+      },
+      "kind": {
+        "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "spec": {
+        "description": "AutocodeArtifactSourceSpec lists artifacts materialized in declaration order.",
+        "properties": {
+          "artifacts": {
+            "items": {
+              "description": "ArtifactEntry materializes one source at an absolute target below /home/user or /projects.",
+              "properties": {
+                "configMap": {
+                  "description": "ObjectArtifact selects a same-namespace ConfigMap or Secret. With Key, the target is one file;\nwithout Key, the target is a directory containing one file per key.",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "git": {
+                  "description": "GitArtifact copies a repository tree, a subdirectory or one file. Prefer an immutable commit SHA.",
+                  "properties": {
+                    "path": {
+                      "description": "Path selects a file or directory inside the repository; empty means the whole tree without .git.",
+                      "type": "string"
+                    },
+                    "repository": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "revision": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "repository",
+                    "revision"
+                  ],
+                  "type": "object"
+                },
+                "inline": {
+                  "description": "InlineArtifact is literal non-secret file content.",
+                  "properties": {
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "content"
+                  ],
+                  "type": "object"
+                },
+                "mode": {
+                  "description": "Mode, when set, applies to every materialized regular file. Otherwise Git and OCI modes are\npreserved, ConfigMap and inline files are 0644 and Secret files are 0600.",
+                  "pattern": "^0[0-7]{3}$",
+                  "type": "string"
+                },
+                "name": {
+                  "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+                  "type": "string"
+                },
+                "oci": {
+                  "description": "OCIArtifact downloads an OCI image or artifact and materializes its layers. Prefer a digest.",
+                  "properties": {
+                    "pullSecret": {
+                      "description": "PullSecret optionally names a kubernetes.io/dockerconfigjson Secret labeled for materialization.",
+                      "type": "string"
+                    },
+                    "reference": {
+                      "description": "Reference is REGISTRY/REPOSITORY@sha256:DIGEST or a tag, which is resolved and recorded.",
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reference"
+                  ],
+                  "type": "object"
+                },
+                "policy": {
+                  "default": "Replace",
+                  "description": "Replace swaps the whole target atomically; CopyIfAbsent leaves an existing target untouched.",
+                  "enum": [
+                    "Replace",
+                    "CopyIfAbsent"
+                  ],
+                  "type": "string"
+                },
+                "secret": {
+                  "description": "ObjectArtifact selects a same-namespace ConfigMap or Secret. With Key, the target is one file;\nwithout Key, the target is a directory containing one file per key.",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "target": {
+                  "maxLength": 1024,
+                  "pattern": "^/",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "target"
+              ],
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of git, configMap, secret, inline or oci is required",
+                  "rule": "(has(self.git) ? 1 : 0) + (has(self.configMap) ? 1 : 0) + (has(self.secret) ? 1 : 0) + (has(self.inline) ? 1 : 0) + (has(self.oci) ? 1 : 0) == 1"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          }
+        },
+        "required": [
+          "artifacts"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "spec"
+    ],
+    "type": "object"
+  },
+  "scope": "Namespaced",
+  "served": true,
+  "storage": true
+}

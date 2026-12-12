@@ -8,6 +8,8 @@ Node is pinned by `.nvmrc`. Local checks: `npm ci`, `python -m pip install -r sc
 
 ## Safe release handoff
 
+A product release exports contracts but does **not** deploy this site. Track the documentation handoff until the public root, version selector, search and `llms.txt` agree on the reviewed release. Compare the product tag with `schemas/<minor>/provenance.json` and the default in `lib/navigation.mjs`. If multiple minors are missing, import them in order using each minor's own tagged bundle. Finish reviewing one minor before copying its guides into the next. Keep unreleased commands out of older guides.
+
 Human-authored pages and validated examples live here. Only approved schema contracts cross the source-to-public boundary. Never download source with a public-repository token, publish source archives, copy operational configuration, or embed source-repository URLs. Provenance is a product release tag plus exact commit SHA, not a private URL. Review remains mandatory even when automated scans pass.
 
 1. A product release prepares a private `docs-review-bundle` artifact, which can also be regenerated offline by a maintainer from an exact product release tag. The exporter reads CRDs at the tag, not the live working tree. This job has read-only source access and **no public-repository credentials**. Failed exports have no effect on published docs. Artifacts expire after 14 days; rerun the exporter if necessary.
@@ -19,6 +21,12 @@ Human-authored pages and validated examples live here. Only approved schema cont
 For automated PR creation, configure the protected `release-import` environment with required reviewers and secret `DOCS_PR_TOKEN`: a short-lived GitHub App installation token (or fine-grained token) scoped **only to this public repository**, with Contents and Pull requests write. It must not have source-repository access. Supply/refresh the short-lived token before dispatch. The ordinary `GITHUB_TOKEN` remains read-only. Using a separate token allows normal PR checks to run. No cross-repository App permission is necessary with this manual review boundary. Review automation changes and the dispatch inputs before authorizing the environment.
 
 Fallback without the App: after approval, run `python scripts/import-release.py --tag <tag> --mode minor --from-version <previous-minor>` (or `--mode patch`) locally on a new branch, run all checks, and submit a normal reviewed PR using the maintainer's approved public identity. Do not copy any additional private files. Keep previously published URLs and older schemas intact.
+
+### Release acceptance
+
+- Compare the matching `autocodectl --version` and `autocodectl --help` with the CLI guide, Task operations and both quickstarts. Check binary distribution and authentication separately from the public tap.
+- Review new fields, default changes, provider requirements and upgrade steps against the tagged contracts and release notes. Do not rewrite the versions cited in historical validation records. Check every new guide for its exact release SHA.
+- After deployment, open the public root in a fresh browser, search for a new command, follow the versioned link, and switch to an older minor. If the guide did not exist then, the selector should open that minor's homepage. A successful schema export alone does not close the handoff.
 
 ## Corrections, withdrawal and rollback
 

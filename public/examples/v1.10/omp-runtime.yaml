@@ -1,0 +1,56 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeRuntime
+metadata:
+  name: omp
+spec:
+  # Required installed entry: che-omp-ai-tool v18.12.6 (init).
+  # Administrator must install this exact tag first; no network fallback.
+  tool:
+    providerID: oh-my-pi/omp
+    tag: v18.12.6
+  terminalStrategy: Tmux
+  # The interactive goal TUI stays alive after it finishes; a human attests completion.
+  completionStrategy: Manual
+  workingDirectory: $(task.directory)
+  parameters:
+    - name: profile
+      description: Native profile; configure its authentication/models before launch. autocode opts into generated MCP.
+      default: default
+  files:
+    # A process-only overlay enables goal mode without rewriting user settings.
+    - name: settings
+      location: Task
+      path: omp-goal.yml
+      content: |
+        goal:
+          enabled: true
+    # Optional custom endpoint/model configuration belongs in a separately configured
+    # native profile (omp --profile NAME); select it with the profile parameter.
+    # Do not put credentials in Agent parameters or generated manifest content.
+    # Renders the Environment's MCP servers into OMP's native mcp.json; Secret-backed values are
+    # resolved at render time and never stored in status.
+    - name: mcp
+      location: Home
+      path: .omp/profiles/autocode/agent/mcp.json
+      engine: GoTemplate
+      content: |
+        {"mcpServers": {
+        {{- range $i, $s := .MCPServers}}{{if $i}},{{end}}
+          {{json $s.Name}}: {{if eq $s.Transport "Stdio"}}{"command": {{json $s.Command}}, "args": {{json $s.Args}}, "env": {{json $s.Env}}}{{else}}{"type": {{if eq $s.Transport "SSE"}}"sse"{{else}}"http"{{end}}, "url": {{json $s.URL}}, "headers": {{json $s.Headers}}}{{end}}
+        {{- end}}
+        }}
+  launch:
+    command: [omp]
+    args: [--profile, $(params.profile), --config, $(files.settings), --session-dir, $(task.stateDir)/native, --no-title, --goal, $(task.instructions)]
+  recovery:
+    # A task-specific directory must contain exactly one session: no most-recent heuristic.
+    identity:
+      command: [sh, -c]
+      args: ['set -eu; set -- "$1"/*.jsonl; test "$#" -eq 1; test -s "$1"; printf "%s\n" "$1"', sh, $(task.stateDir)/native]
+    check:
+      command: [test]
+      args: [-s, $(task.nativeSession)]
+    resume:
+      command: [omp]
+      args: [--profile, $(params.profile), --config, $(files.settings), --session-dir, $(task.stateDir)/native, --resume, $(task.nativeSession), --no-title]
+    maxAttempts: 3

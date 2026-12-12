@@ -1,0 +1,8 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeAgent
+metadata:
+  name: codex-coder
+spec:
+  runtimeRef: codex
+  environmentRef: coding-tools
+  defaultTimeout: 15m

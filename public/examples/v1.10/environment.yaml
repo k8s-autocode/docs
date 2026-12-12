@@ -1,0 +1,8 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeEnvironment
+metadata:
+  name: coding-tools
+spec:
+  editorResources:
+    memoryRequest: 1Gi
+    memoryLimit: 4Gi

@@ -1,0 +1,11 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeWorkspace
+metadata:
+  name: codex-playground
+spec:
+  agentRef: codex-coder
+  source:
+    repository: https://github.com/k8s-autocode/docs.git
+    revision: ec3417ff4801d40cdc73b9821001c33ab435dd71
+  # No instructions: prepare an interactive shell without starting Codex.
+  state: Running

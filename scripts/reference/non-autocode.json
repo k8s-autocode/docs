@@ -1,8 +1,128 @@
 {
-  "public/examples/v1.6/devfile.yaml#1": {"apiVersion": null, "kind": null, "mode": "external-prerequisite", "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."},
-  "public/examples/v1.7/devfile.yaml#1": {"apiVersion": null, "kind": null, "mode": "external-prerequisite", "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."},
-  "public/examples/v1.6/service-account.yaml#1": {"apiVersion": "v1", "kind": "ConfigMap", "mode": "external-prerequisite", "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."},
-  "public/examples/v1.7/service-account.yaml#1": {"apiVersion": "v1", "kind": "ConfigMap", "mode": "external-prerequisite", "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."},
-  "public/examples/v1.6/workspace-config.yaml#1": {"apiVersion": "controller.devfile.io/v1alpha1", "kind": "DevWorkspaceOperatorConfig", "mode": "external-prerequisite", "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."},
-  "public/examples/v1.7/workspace-config.yaml#1": {"apiVersion": "controller.devfile.io/v1alpha1", "kind": "DevWorkspaceOperatorConfig", "mode": "external-prerequisite", "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."}
+  "public/examples/v1.10/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.10/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.10/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  },
+  "public/examples/v1.11/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.11/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.11/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  },
+  "public/examples/v1.12/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.12/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.12/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  },
+  "public/examples/v1.6/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.6/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.6/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  },
+  "public/examples/v1.7/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.7/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.7/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  },
+  "public/examples/v1.8/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.8/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.8/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  },
+  "public/examples/v1.9/devfile.yaml#1": {
+    "apiVersion": null,
+    "kind": null,
+    "mode": "external-prerequisite",
+    "reason": "Devfile 2.2 source document, not a Kubernetes manifest. Validate with the selected Devfile tooling before use; excluded from Autocode CRD validation."
+  },
+  "public/examples/v1.9/service-account.yaml#1": {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "mode": "external-prerequisite",
+    "reason": "Administrator policy ConfigMap; Kubernetes core resource, not an Autocode CRD. Validate against the target cluster core API before applying."
+  },
+  "public/examples/v1.9/workspace-config.yaml#1": {
+    "apiVersion": "controller.devfile.io/v1alpha1",
+    "kind": "DevWorkspaceOperatorConfig",
+    "mode": "external-prerequisite",
+    "reason": "Optional DevWorkspace operator configuration. Its schema is owned by the separately installed operator; validate against that operator release before applying."
+  }
 }

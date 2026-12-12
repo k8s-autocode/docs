@@ -1,0 +1,58 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeRuntime
+metadata:
+  name: claude
+spec:
+  # Real installed upstream registry entry; never substitute an invented tool.
+  tool:
+    providerID: anthropic/claude
+    tag: next
+  terminalStrategy: Tmux
+  completionStrategy: ProcessExit
+  workingDirectory: $(task.directory)
+  parameters:
+    - name: baseURL
+      description: Anthropic Messages API server root WITHOUT /v1; not a Chat Completions endpoint.
+      required: true
+    - name: model
+      required: true
+    - name: authentication
+      description: APIKey requires a mounted ANTHROPIC_API_KEY; None is only for explicitly unauthenticated providers.
+      enum: [APIKey, None]
+      default: APIKey
+  env:
+    ANTHROPIC_BASE_URL: $(params.baseURL)
+    ANTHROPIC_MODEL: $(params.model)
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: $(params.model)
+    ANTHROPIC_DEFAULT_SONNET_MODEL: $(params.model)
+    ANTHROPIC_DEFAULT_OPUS_MODEL: $(params.model)
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+    CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS: "1"
+  files:
+    - name: settings
+      location: Task
+      path: claude-settings.json
+      engine: GoTemplate
+      content: |
+        {
+          {{if eq .Params.authentication "None"}}"apiKeyHelper": "printf '%s\\n' autocode-unauthenticated-client",{{end}}
+          "permissions": {
+            "defaultMode": "dontAsk",
+            "allow": ["Read", "Edit", "Write", "Bash"]
+          }
+        }
+    - name: mcp
+      location: Task
+      path: claude-mcp.json
+      engine: GoTemplate
+      content: |
+        {"mcpServers": {
+        {{- range $i, $s := .MCPServers}}{{if $i}},{{end}}
+          {{json $s.Name}}: {{if eq $s.Transport "Stdio"}}{"command": {{json $s.Command}}, "args": {{json $s.Args}}, "env": {{json $s.Env}}}{{else}}{"type": {{if eq $s.Transport "SSE"}}"sse"{{else}}"http"{{end}}, "url": {{json $s.URL}}, "headers": {{json $s.Headers}}}{{end}}
+        {{- end}}
+        }}
+  # Noninteractive print mode skips the trust/onboarding UI; dontAsk denies tools not allowed.
+  # Bash is explicitly allowed, so the workspace container is the isolation boundary.
+  launch:
+    command: [claude]
+    args: [--print, --settings, $(files.settings), --setting-sources, "", --strict-mcp-config, --mcp-config, $(files.mcp), --model, $(params.model), --permission-mode, dontAsk, --allowedTools, Read, Edit, Write, Bash, --output-format, stream-json, --verbose, $(task.instructions)]
