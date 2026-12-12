@@ -1,0 +1,62 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeRuntime
+metadata:
+  name: opencode
+spec:
+  # Installed upstream registry pinned at 3ea5bb00d6655fe404640cfebef475ee3787cbe8.
+  # The entry's next image is mutable; retain the resolved imageID in validation evidence.
+  tool:
+    providerID: opencodeai/opencode
+    tag: next
+  terminalStrategy: Tmux
+  completionStrategy: ProcessExit
+  workingDirectory: $(task.directory)
+  parameters:
+    - name: baseURL
+      description: OpenAI-compatible Chat Completions API root including /v1.
+      required: true
+    - name: model
+      required: true
+    - name: contextWindow
+      type: Integer
+      default: "150000"
+    - name: maxTokens
+      type: Integer
+      default: "8192"
+  # Supply tmux from coding-tools Environment; registry injection does not install it.
+  env:
+    OPENCODE_CONFIG: $(files.profile)
+    # The installed registry wrapper otherwise defaults these paths to /tmp/opencode-home.
+    XDG_CONFIG_HOME: $(task.stateDir)/opencode/config
+    XDG_DATA_HOME: $(task.stateDir)/opencode/data
+    XDG_STATE_HOME: $(task.stateDir)/opencode/state
+    XDG_CACHE_HOME: $(task.stateDir)/opencode/cache
+  files:
+    - name: profile
+      location: Task
+      path: opencode.json
+      engine: GoTemplate
+      content: |
+        {
+          "$schema": "https://opencode.ai/config.json",
+          "model": {{json (printf "autocode/%s" .Params.model)}},
+          "enabled_providers": ["autocode"],
+          "provider": {"autocode": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "Autocode model",
+            "options": {"baseURL": {{json .Params.baseURL}}},
+            "models": { {{json .Params.model}}: {
+              "name": {{json .Params.model}}, "tool_call": true,
+              "limit": {"context": {{json .Params.contextWindow}}, "output": {{json .Params.maxTokens}}}
+            }}
+          }},
+          "permission": {"*": "allow", "question": "deny"},
+          "mcp": {
+          {{- range $i, $s := .MCPServers}}{{if $i}},{{end}}
+            {{json $s.Name}}: {{if eq $s.Transport "Stdio"}}{"type": "local", "command": [{{json $s.Command}}{{range $s.Args}},{{json .}}{{end}}], "environment": {{json $s.Env}}, "enabled": true}{{else}}{"type": "remote", "url": {{json $s.URL}}, "headers": {{json $s.Headers}}, "enabled": true}{{end}}
+          {{- end}}
+          }
+        }
+  launch:
+    command: [opencode]
+    args: [run, --format, json, --model, autocode/$(params.model), $(task.instructions)]

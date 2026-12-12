@@ -1,0 +1,11 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeArtifactSource
+metadata:
+  name: agent-assets
+spec:
+  artifacts:
+    - name: repository-rules
+      target: /projects/source/AUTOCODE-RULES.md
+      inline:
+        content: |
+          Inspect existing documentation. Do not push or open pull requests.

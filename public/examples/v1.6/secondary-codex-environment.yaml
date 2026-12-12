@@ -1,0 +1,9 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeEnvironment
+metadata:
+  name: secondary-codex
+spec:
+  tools:
+    - providerID: openai/codex
+      tag: v0.163.0
+  requiredBinaries: [tmux, git]

@@ -1,0 +1,17 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeTask
+metadata:
+  name: hello-codex
+spec:
+  agentRef: codex-coder
+  source:
+    repository: https://github.com/devfile-samples/devfile-sample-go-basic.git
+    revision: 361ded8edab241bbc2889ab862c4919d36fdcd50
+  instructions: Read README.md and report the repository purpose. Do not change files, commit, push or create a pull request.
+  timeout: 15m
+  startupTimeout: 10m
+  workspaceRetention: Always
+  completionPolicy:
+    changes: Optional
+    pullRequest: Optional
+    gitMode: Agent

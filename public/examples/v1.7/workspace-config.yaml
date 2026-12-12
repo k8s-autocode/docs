@@ -1,0 +1,29 @@
+# Reference only: bootstrap owns this object. Preserve platform routing/storage defaults.
+apiVersion: controller.devfile.io/v1alpha1
+kind: DevWorkspaceOperatorConfig
+metadata:
+  name: autocode
+  namespace: autocode-workspaces
+config:
+  workspace:
+    overrides:
+      restrictedPodOverrideFields:
+        - serviceAccountName
+        - deprecatedServiceAccount
+        - hostNetwork
+        - hostPID
+        - hostIPC
+        - securityContext
+        - volumes.hostPath
+      restrictedContainerOverrideFields:
+        - securityContext
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+    persistUserHome:
+      enabled: true
+    deploymentStrategy: Recreate
+    progressTimeout: 300s
+    serviceAccount:
+      disableCreation: false

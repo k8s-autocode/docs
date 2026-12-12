@@ -4,3 +4,4 @@ out/
 *.tsbuildinfo
 __pycache__/
 .cache/
+next-env.d.ts
