@@ -1,0 +1,760 @@
+{
+  "apiVersion": "autocode.k8s-autocode.dev/v1alpha1",
+  "kind": "AutocodeTask",
+  "metadataAnnotations": {
+    "CancelAnnotation": "autocode.k8s-autocode.dev/cancel",
+    "CompleteAnnotation": "autocode.k8s-autocode.dev/complete"
+  },
+  "schema": {
+    "description": "AutocodeTask is one immutable coding request with bounded current-state status.",
+    "properties": {
+      "apiVersion": {
+        "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+        "type": "string"
+      },
+      "kind": {
+        "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "spec": {
+        "description": "AutocodeTaskSpec is immutable. Cancel/complete via the documented metadata annotations.",
+        "properties": {
+          "agentRef": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "completionPolicy": {
+            "description": "CompletionPolicy separates result requirements from process state and human attachment.",
+            "properties": {
+              "changes": {
+                "default": "Required",
+                "description": "Changes defaults to Required; Optional explicitly permits a no-change result.",
+                "enum": [
+                  "Required",
+                  "Optional"
+                ],
+                "type": "string"
+              },
+              "gitMode": {
+                "default": "Agent",
+                "description": "GitMode selects agent-managed Git or the operator-configured trusted helper.",
+                "enum": [
+                  "Agent",
+                  "Trusted"
+                ],
+                "type": "string"
+              },
+              "pullRequest": {
+                "default": "Optional",
+                "description": "PullRequest requires canonical GitHub identity/head/base validation when Required.",
+                "enum": [
+                  "Required",
+                  "Optional"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "instructions": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Parameters override Agent values and Runtime defaults for this request only.",
+            "type": "object",
+            "x-kubernetes-validations": [
+              {
+                "message": "parameter names must match the Runtime parameter name pattern",
+                "rule": "self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_]*$'))"
+              }
+            ]
+          },
+          "priority": {
+            "description": "Higher priorities are admitted first; equal priorities use creation time then UID.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "retryPolicy": {
+            "description": "RetryPolicy permits fresh attempts only before an agent launch has been committed.",
+            "properties": {
+              "backoffSeconds": {
+                "default": 10,
+                "format": "int32",
+                "maximum": 3600,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxRetries": {
+                "format": "int32",
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "maxRetries"
+            ],
+            "type": "object"
+          },
+          "serviceAccount": {
+            "description": "ServiceAccount requests an explicitly policy-authorized workspace identity.",
+            "properties": {
+              "annotations": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "default": {},
+                "description": "Annotations are non-secret identity configuration. Keys use Kubernetes\nqualified names; at most 16 entries and 256 KiB of UTF-8 keys/values.\nThe entry bound keeps byte-budget CEL validation within API-server cost limits.",
+                "maxProperties": 16,
+                "type": "object",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "annotation keys must be Kubernetes qualified names",
+                    "rule": "self.all(k, k.size() <= 317 && k.matches('^([a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$') && (k.contains('/') ? k.split('/')[0].size() <= 253 && k.split('/')[1].size() <= 63 : k.size() <= 63))"
+                  },
+                  {
+                    "message": "annotation values must not exceed 256 KiB",
+                    "rule": "self.all(k, size(bytes(self[k])) <= 262144)"
+                  },
+                  {
+                    "message": "annotation keys and values together must not exceed 256 KiB",
+                    "rule": "self.map(k, size(bytes(k)) + size(bytes(self[k]))).sum() <= 262144"
+                  }
+                ]
+              },
+              "name": {
+                "description": "Name is a Kubernetes ServiceAccount name (a DNS subdomain).",
+                "maxLength": 253,
+                "minLength": 1,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "Source identifies the Git input cloned by DWO.",
+            "properties": {
+              "baseBranch": {
+                "description": "BaseBranch names the explicit PR target. Required for PR-required/trusted Git completion.",
+                "maxLength": 200,
+                "type": "string"
+              },
+              "repository": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "repository",
+              "revision"
+            ],
+            "type": "object"
+          },
+          "startupTimeout": {
+            "default": "10m",
+            "description": "StartupTimeout bounds admitted workspace startup, independently of queue time.",
+            "pattern": "^([0-9]+(h|m|s))+$",
+            "type": "string"
+          },
+          "timeout": {
+            "description": "Timeout is an execution deadline starting immediately before bootstrap/launch, not workspace startup.",
+            "pattern": "^([0-9]+(h|m|s))+$",
+            "type": "string"
+          },
+          "transcript": {
+            "description": "Transcript opts into the configured semantic capture adapter for this owner only.",
+            "type": "boolean"
+          },
+          "ttlSecondsAfterFinished": {
+            "format": "int64",
+            "maximum": 315360000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "workspaceRetention": {
+            "default": "Always",
+            "description": "Always retains a stopped workspace; OnFailure retains Failed/Cancelled workspaces; Never deletes it.",
+            "enum": [
+              "Always",
+              "OnFailure",
+              "Never"
+            ],
+            "type": "string"
+          },
+          "workspaceTTLSeconds": {
+            "format": "int64",
+            "maximum": 315360000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "agentRef",
+          "instructions",
+          "source"
+        ],
+        "type": "object",
+        "x-kubernetes-validations": [
+          {
+            "message": "task spec is immutable; create a new task",
+            "rule": "self == oldSelf"
+          }
+        ]
+      },
+      "status": {
+        "properties": {
+          "admittedAt": {
+            "description": "Admission is persisted before provisioning, so restart does not lose concurrency reservations.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "artifacts": {
+            "description": "Artifacts record materialized artifact identities; Secret content and digests are never recorded.",
+            "items": {
+              "description": "ArtifactStatus is the observed result of materializing one artifact entry.",
+              "properties": {
+                "digest": {
+                  "description": "Digest is the sha256 of the transferred non-Secret payload archive.",
+                  "type": "string"
+                },
+                "installedTree": {
+                  "description": "InstalledTree binds an installed ImageVolume target to its initial file tree.\nAbsent for skipped or Secret-derived targets.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name is SOURCE/ENTRY.",
+                  "type": "string"
+                },
+                "result": {
+                  "description": "Result is Installed or Skipped (CopyIfAbsent with an existing target).",
+                  "type": "string"
+                },
+                "revision": {
+                  "description": "Revision is the resolved Git commit or OCI manifest digest.",
+                  "type": "string"
+                },
+                "sourceUID": {
+                  "description": "SourceUID prevents a recreated ArtifactSource from inheriting an installed tree.",
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "result",
+                "target"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "completionEvidence": {
+            "description": "CompletionEvidence checkpoints declared completion before quiescing the agent.",
+            "enum": [
+              "ManualAttestation",
+              "ProcessExit"
+            ],
+            "type": "string"
+          },
+          "completionPolicy": {
+            "description": "CompletionPolicy declares required result evidence independently of agent liveness.\nRuntime completionStrategy supplies the process or authorized manual attestation.",
+            "properties": {
+              "changes": {
+                "default": "Required",
+                "description": "Changes defaults to Required; Optional explicitly permits a no-change result.",
+                "enum": [
+                  "Required",
+                  "Optional"
+                ],
+                "type": "string"
+              },
+              "gitMode": {
+                "default": "Agent",
+                "description": "GitMode selects agent-managed Git or the operator-configured trusted helper.",
+                "enum": [
+                  "Agent",
+                  "Trusted"
+                ],
+                "type": "string"
+              },
+              "pullRequest": {
+                "default": "Optional",
+                "description": "PullRequest requires canonical GitHub identity/head/base validation when Required.",
+                "enum": [
+                  "Required",
+                  "Optional"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "completionStrategy": {
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "description": "Condition contains details for one aspect of the current state of this API Resource.",
+              "properties": {
+                "lastTransitionTime": {
+                  "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "message": {
+                  "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                  "maxLength": 32768,
+                  "type": "string"
+                },
+                "observedGeneration": {
+                  "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                  "format": "int64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "reason": {
+                  "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                  "maxLength": 1024,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "status of the condition, one of True, False, Unknown.",
+                  "enum": [
+                    "True",
+                    "False",
+                    "Unknown"
+                  ],
+                  "type": "string"
+                },
+                "type": {
+                  "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                  "maxLength": 316,
+                  "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "lastTransitionTime",
+                "message",
+                "reason",
+                "status",
+                "type"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "type"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "deadlineAt": {
+            "description": "DeadlineAt, CompletionStrategy and Parameters snapshot resolved defaults before launch.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastFailureReason": {
+            "type": "string"
+          },
+          "observedGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Parameters are the effective non-secret Runtime parameter values used for rendering.",
+            "type": "object"
+          },
+          "phase": {
+            "enum": [
+              "Pending",
+              "Starting",
+              "Running",
+              "Succeeded",
+              "Failed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "programStatus": {
+            "description": "ProgramStatus is untrusted OSC 7501 metadata, never completion evidence.",
+            "properties": {
+              "attention": {
+                "type": "boolean"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "observedAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "podUID": {
+                "type": "string"
+              },
+              "records": {
+                "items": {
+                  "description": "ProgramRecord deliberately excludes free text, credentials and terminal output.",
+                  "properties": {
+                    "app": {
+                      "maxLength": 32,
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "Empty for the root; slash-separated child segments otherwise.",
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "permission",
+                        "question",
+                        "auth"
+                      ],
+                      "type": "string"
+                    },
+                    "progress": {
+                      "pattern": "^(100|[1-9]?[0-9])$",
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "idle",
+                        "working",
+                        "blocked",
+                        "done",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "state"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 64,
+                "type": "array"
+              }
+            },
+            "required": [
+              "attention",
+              "available",
+              "observedAt",
+              "podUID",
+              "records"
+            ],
+            "type": "object"
+          },
+          "recovery": {
+            "description": "RecoveryStatus snapshots the declaration before launch; changing a Runtime cannot alter a live task.",
+            "properties": {
+              "attempts": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "check": {
+                "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              },
+              "directory": {
+                "type": "string"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "identity": {
+                "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              },
+              "identityRecorded": {
+                "type": "boolean"
+              },
+              "maxAttempts": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "podUID": {
+                "type": "string"
+              },
+              "resume": {
+                "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              },
+              "transcriptAdapter": {
+                "description": "TranscriptAdapter freezes adapter availability at initial launch.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "check",
+              "directory",
+              "identity",
+              "maxAttempts",
+              "resume"
+            ],
+            "type": "object"
+          },
+          "result": {
+            "description": "GitResultStatus is bounded source-control evidence, never terminal output or credentials.\nNonempty BaseCommit/Branch/HeadCommit identify a successfully inspected result;\nChanged=false then distinguishes no changes from an uninspected repository.",
+            "properties": {
+              "baseBranch": {
+                "type": "string"
+              },
+              "baseCommit": {
+                "type": "string"
+              },
+              "branch": {
+                "type": "string"
+              },
+              "changed": {
+                "type": "boolean"
+              },
+              "dirty": {
+                "type": "boolean"
+              },
+              "headCommit": {
+                "type": "string"
+              },
+              "pullRequestNumber": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "pullRequestState": {
+                "type": "string"
+              },
+              "pullRequestURL": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "retryAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "retryCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "runtimeActivity": {
+            "description": "RuntimeActivityStatus is a bounded, secret-free current observation, never an event history.",
+            "properties": {
+              "eventID": {
+                "maxLength": 145,
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "Activity",
+                  "Tool",
+                  "WaitingForInput",
+                  "Retry",
+                  "Compaction",
+                  "Completed"
+                ],
+                "type": "string"
+              },
+              "nativeSessionID": {
+                "maxLength": 128,
+                "type": "string"
+              },
+              "observedAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "sequence": {
+                "format": "int64",
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sessionID": {
+                "maxLength": 128,
+                "type": "string"
+              },
+              "summary": {
+                "maxLength": 64,
+                "type": "string"
+              },
+              "version": {
+                "enum": [
+                  1
+                ],
+                "type": "integer"
+              }
+            },
+            "required": [
+              "eventID",
+              "kind",
+              "nativeSessionID",
+              "observedAt",
+              "sequence",
+              "sessionID",
+              "summary",
+              "version"
+            ],
+            "type": "object"
+          },
+          "session": {
+            "properties": {
+              "eventSessionID": {
+                "description": "EventSessionID is the public launch generation, rotated on native resume.\nCredentials and replay fences live exclusively in controller-owned Secrets.",
+                "maxLength": 128,
+                "type": "string"
+              },
+              "exitCode": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "launchCommitted": {
+                "description": "LaunchCommitted records launch intent before execution, permitting safe crash recovery checks.",
+                "type": "boolean"
+              },
+              "name": {
+                "description": "Name identifies the task-owned tmux server session; it is not a pod identity.",
+                "type": "string"
+              },
+              "nativeID": {
+                "description": "NativeID is passed as $(task.session) for Runtime-native session naming. No recent-session guessing.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "startupDeadlineAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workspace": {
+            "properties": {
+              "container": {
+                "type": "string"
+              },
+              "environmentSource": {
+                "description": "EnvironmentSource records the environment chosen for this workspace.",
+                "enum": [
+                  "RepositoryDevfile",
+                  "PlatformDefault"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "podName": {
+                "type": "string"
+              },
+              "podUID": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "required": [
+      "spec"
+    ],
+    "type": "object"
+  },
+  "scope": "Namespaced",
+  "served": true,
+  "storage": true
+}

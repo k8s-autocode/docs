@@ -1,0 +1,14 @@
+{
+  "commit": "a41679983396e4cb6ac07b36f3fed1b62c338fb8",
+  "sha256": {
+    "autocodeagent-v1alpha1.json": "98d9ec3bec3be3c8b2dbd3f00bf69cab09933537e99052adfdb743d6c34aeb53",
+    "autocodeartifactsource-v1alpha1.json": "b8677e248d5a72e4de4f979c42af5db334931c9c3cdaabd949c0eb3771b90e69",
+    "autocodeenvironment-v1alpha1.json": "aacc7c48d6de568474ea3e0553bd5e3ce1f6769e62eb7e3b8ade3f8a256e8a03",
+    "autocodemcpserver-v1alpha1.json": "97b2a63b85b05848d138cdf875f687356420cb991190f2e2d022e978540cfee8",
+    "autocodenamespace-v1alpha1.json": "121a054f8b71d1c23a0b53e839376b08befc2ef3319cb7df59a5f03295ef1687",
+    "autocoderuntime-v1alpha1.json": "cd3f028c2072a1648743a6cc3bacd4a5fa9e8ea1a7259d3614064e05cb4a7f6d",
+    "autocodetask-v1alpha1.json": "acfe02a9798cd9219a9c8b338b6ad99116809845626c5cac8cf79d6252a8cb24",
+    "autocodeworkspace-v1alpha1.json": "700c0e462d7299d38a2a00495dc9e78127e405a88bfd1daa2b010e275a0938f4"
+  },
+  "tag": "v1.9.0"
+}

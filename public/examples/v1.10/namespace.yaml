@@ -1,0 +1,10 @@
+# Administrator only. Choose the real target name before applying.
+# Empty access is shared/headless; no browser owner or human RBAC is invented.
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeNamespace
+metadata:
+  name: autocode-sandbox
+spec:
+  access:
+    users: []
+    groups: []

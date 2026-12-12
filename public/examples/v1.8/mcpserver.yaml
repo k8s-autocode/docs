@@ -1,0 +1,10 @@
+# Optional; requires node/npx, network approval and a reviewed package version.
+# Runtime must render this server into its native configuration.
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeMCPServer
+metadata:
+  name: project-files
+spec:
+  transport: Stdio
+  command: npx
+  args: [-y, "@modelcontextprotocol/server-filesystem", /projects/source]

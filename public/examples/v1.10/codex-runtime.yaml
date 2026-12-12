@@ -1,0 +1,35 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeRuntime
+metadata:
+  name: codex
+spec:
+  # Required installed entry: che-codex-ai-tool v0.163.0 (bundle).
+  # Install this exact tag in the administrator-managed registry first. The full
+  # bundle (including companion executables/resources) is required, not a lone binary.
+  tool:
+    providerID: openai/codex
+    tag: v0.163.0
+  terminalStrategy: Tmux
+  completionStrategy: ProcessExit
+  workingDirectory: $(task.directory)
+  # Uses native model selection, authentication and config without writing files.
+  # Provision a private per-user persistent HOME or CODEX_HOME and run
+  # `codex login --device-auth` there before authenticated tasks. Autocode does not
+  # itself guarantee cross-task home persistence. Never put credentials in images,
+  # Git, Agent parameters or Task status, or share the credential volume across users.
+  # Policy: workspace-write sandbox, no interactive approval escalation. Restricted
+  # OpenShift nested sandbox support remains a manual validation gate: fail rather
+  # than silently retrying with danger-full-access. Network remains policy-controlled.
+  # Selected source: openai/codex rust-v0.163.0 codex-rs/exec/src/cli.rs and
+  # codex-rs/utils/cli/src/shared_options.rs. Exec is noninteractive; its exit status
+  # drives ProcessExit (not a textual success marker).
+  launch:
+    command: [codex]
+    args: [exec, --sandbox, workspace-write, -C, $(task.directory), $(task.instructions)]
+  # Optional custom model: explicitly add --model MODEL and repeatable -c overrides
+  # to launch.args, e.g. -c 'model_provider="autocode"',
+  # -c 'model_providers.autocode={name="Autocode",base_url="https://models.example.com/v1",wire_api="responses",requires_openai_auth=false}'.
+  # These are process-only overrides: they do not overwrite ~/.codex/config.toml
+  # or move/copy existing authentication. Configure credentials privately as needed.
+  # Optional MCP: configure native mcp_servers in the user's existing Codex config;
+  # Environment references alone do not rewrite that file or enable servers.

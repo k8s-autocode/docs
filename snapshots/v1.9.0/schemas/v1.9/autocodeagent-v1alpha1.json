@@ -1,0 +1,65 @@
+{
+  "apiVersion": "autocode.k8s-autocode.dev/v1alpha1",
+  "kind": "AutocodeAgent",
+  "schema": {
+    "description": "AutocodeAgent binds one Runtime to reusable execution defaults.",
+    "properties": {
+      "apiVersion": {
+        "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+        "type": "string"
+      },
+      "kind": {
+        "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "spec": {
+        "description": "AutocodeAgentSpec supplies reusable execution defaults independent of namespace users.",
+        "properties": {
+          "defaultTimeout": {
+            "pattern": "^([0-9]+(h|m|s))+$",
+            "type": "string"
+          },
+          "environmentRef": {
+            "description": "EnvironmentRef optionally references an Environment in the same namespace.",
+            "type": "string"
+          },
+          "instructionsPrefix": {
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Parameters override Runtime parameter defaults. Values are non-secret and recorded in Task status.",
+            "type": "object",
+            "x-kubernetes-validations": [
+              {
+                "message": "parameter names must match the Runtime parameter name pattern",
+                "rule": "self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_]*$'))"
+              }
+            ]
+          },
+          "runtimeRef": {
+            "description": "RuntimeRef references a Runtime in the same namespace.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "runtimeRef"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "spec"
+    ],
+    "type": "object"
+  },
+  "scope": "Namespaced",
+  "served": true,
+  "storage": true
+}

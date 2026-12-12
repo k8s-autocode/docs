@@ -1,6 +1,6 @@
 # Autocode documentation
 
-Public, release-specific documentation built with Fumadocs UI and Next.js. The default release is v1.7; v1.6 remains available separately. No application server or account is required.
+Public, release-specific documentation built with Fumadocs UI and Next.js. The default release is v1.12; v1.6 through v1.11 remain available separately. No application server or account is required.
 
 ## Develop and preview
 
@@ -17,7 +17,7 @@ npm run build
 npm run preview
 ```
 
-The production artifact is `out/`. Preview serves only that artifact on port 3000, including local search. Deploy the directory unchanged; trailing-slash routes map to index.html. The root links and redirects to /v1.7/ with that canonical URL.
+The production artifact is `out/`. Preview serves only that artifact on port 3000, including local search. Deploy the directory unchanged; trailing-slash routes map to index.html. The root links and redirects to the current minor set in `lib/navigation.mjs`, with the same canonical URL.
 
 ## Content
 
