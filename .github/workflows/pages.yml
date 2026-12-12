@@ -21,21 +21,27 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
-          package-manager-cache: false
+          cache: npm
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
-      - run: npm ci
-      - run: python -m pip install -r scripts/reference/requirements.txt
-      - run: python scripts/release-check.py
-      - name: Keep approved snapshots immutable
-        if: github.event_name == 'pull_request'
+          cache: pip
+          cache-dependency-path: scripts/reference/requirements.txt
+      - name: Verify release provenance and immutable snapshots
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python scripts/release-check.py --base "$BASE_SHA"
-      - run: python scripts/reference/reference.py generate --check
-      - run: python scripts/reference/reference.py validate
-      - run: npm run typecheck && npm run lint && npm test && npm run build
+      - name: Install site dependencies alongside reference checks
+        shell: bash
+        run: |
+          npm ci --prefer-offline --no-fund &
+          npm_pid=$!
+          python -m pip install -r scripts/reference/requirements.txt
+          python scripts/reference/reference.py generate --check
+          python scripts/reference/reference.py validate
+          wait "$npm_pid"
+      - name: Check types, lint, test and export the site
+        run: npm run typecheck && npm run lint && npm test && npm run build
       - run: python scripts/site-check.py out
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
