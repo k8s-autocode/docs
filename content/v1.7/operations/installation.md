@@ -23,7 +23,7 @@ Use [provider guidance](/v1.7/guides/providers/) to merge approved entries into 
 
 ## Install administrator gates before controllers
 
-Use matching CRDs, manifests and immutable controller images from product v1.7.0. Do not apply a later minor's API example to older CRDs. Release installation artifacts may require authorized distribution access; obtain the reviewed bundle from your administrator rather than relying on private source links. Do not mix direct Deployment management with an OLM-owned installation.
+Use matching CRDs, manifests and immutable controller images from the release identified below. Do not apply a later minor's API example to older CRDs. Release installation artifacts may require authorized distribution access; obtain the reviewed bundle from your administrator rather than relying on private source links. Do not mix direct Deployment management with an OLM-owned installation.
 
 The complete fail-closed admission set is required: autocode-enrollment-administrators, autocode-workspace-deployments and autocode-workspace-pods, with enforcing Deny bindings. The supplied mechanism requires Kubernetes 1.30 or later; this is a prerequisite, not a compatibility certification. Controllers refuse startup if these gates cannot be read. Policy installation/repair is administrator-owned; OLM does not make the enrollment-policy prerequisite disappear.
 
@@ -57,4 +57,4 @@ Create trusted Runtime/Environment/Agent declarations, then use the [developer q
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

@@ -169,4 +169,4 @@ Read [OLM installation](/v1.7/operations/operator-installation/) for operator ow
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

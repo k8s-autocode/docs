@@ -3,7 +3,6 @@ kind: AutocodeEnvironment
 metadata:
   name: coding-tools
 spec:
-  requiredBinaries: [tmux, git]
   editorResources:
     memoryRequest: 1Gi
     memoryLimit: 4Gi

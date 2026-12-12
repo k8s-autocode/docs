@@ -1,0 +1,224 @@
+{
+  "apiVersion": "autocode.k8s-autocode.dev/v1alpha1",
+  "kind": "AutocodeEnvironment",
+  "schema": {
+    "description": "AutocodeEnvironment describes workspace tools and utilities independent of the primary agent.",
+    "properties": {
+      "apiVersion": {
+        "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+        "type": "string"
+      },
+      "kind": {
+        "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "spec": {
+        "description": "AutocodeEnvironmentSpec describes workspace-wide capabilities shared by the agents that reference it.",
+        "properties": {
+          "artifactSources": {
+            "description": "ArtifactSources are materialized in order, after source checkout and before bootstrap.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-kubernetes-list-type": "set"
+          },
+          "bootstrap": {
+            "description": "Bootstrap provisions workspace utilities that are not registry entries, before Runtime bootstrap.",
+            "items": {
+              "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+              "properties": {
+                "args": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "command": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "editorResources": {
+            "description": "EditorResources override the installed editor contribution's requests and limits.\nDWO adds that contribution to the repository container's resources (or platform defaults).\nAgent CLIs share the resulting container with the editor.",
+            "properties": {
+              "cpuLimit": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                "x-kubernetes-int-or-string": true
+              },
+              "cpuRequest": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                "x-kubernetes-int-or-string": true
+              },
+              "memoryLimit": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                "x-kubernetes-int-or-string": true
+              },
+              "memoryRequest": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                "x-kubernetes-int-or-string": true
+              }
+            },
+            "type": "object"
+          },
+          "env": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Env contains non-secret configuration shared with the agent; keys may not conflict with Runtime Env.",
+            "type": "object"
+          },
+          "files": {
+            "description": "Files are rendered before Runtime files. They may use $(task.*), $(environment.*) and $(files.*),\nbut not Runtime $(params.*).",
+            "items": {
+              "description": "GeneratedFile is agent-native configuration rendered and written before launch.\nContent must not contain secret material; reference Che-mounted Secret environment variables or files instead.",
+              "properties": {
+                "content": {
+                  "description": "Content is rendered with the selected Engine.",
+                  "type": "string"
+                },
+                "engine": {
+                  "default": "Placeholder",
+                  "description": "Engine selects Placeholder (one-pass $(...) substitution, as in argv) or GoTemplate (Go\ntext/template over task, parameter, file and MCP data, for iteration such as MCP server lists).",
+                  "enum": [
+                    "Placeholder",
+                    "GoTemplate"
+                  ],
+                  "type": "string"
+                },
+                "location": {
+                  "default": "Task",
+                  "description": "Location selects the persistent base directory: Task (task-scoped state under the workspace home) or Home.",
+                  "enum": [
+                    "Task",
+                    "Home"
+                  ],
+                  "type": "string"
+                },
+                "mode": {
+                  "default": "0600",
+                  "description": "Mode is the octal file permission.",
+                  "pattern": "^0[0-7]{3}$",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name identifies the file in $(files.NAME), which expands to its absolute path.",
+                  "maxLength": 63,
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Path is relative to Location and supports $(...) substitutions; it cannot escape Location.",
+                  "maxLength": 1024,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "content",
+                "name",
+                "path"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "mcpServers": {
+            "description": "MCPServers are exposed in declaration order to GoTemplate generated files as .MCPServers.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-kubernetes-list-type": "set"
+          },
+          "requiredBinaries": {
+            "description": "RequiredBinaries are checked after all bootstrap commands.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tools": {
+            "description": "Tools are additional Che AI Tool Registry entries injected alongside the Runtime tool. Identical\nreferences are injected once; different tags of one provider or overlapping binaries are rejected.",
+            "items": {
+              "description": "ToolReference selects an entry in the administrator-managed Eclipse Che registry.",
+              "properties": {
+                "providerID": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "tag": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "providerID",
+                "tag"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "required": [
+      "spec"
+    ],
+    "type": "object"
+  },
+  "scope": "Namespaced",
+  "served": true,
+  "storage": true
+}

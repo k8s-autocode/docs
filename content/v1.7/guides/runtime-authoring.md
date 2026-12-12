@@ -329,10 +329,26 @@ startup may repeat them before launch is committed. Use staging, checksums and a
 installation when downloading executables. Check actual shared-library compatibility;
 `command -v`/executable checks alone do not prove a binary can run.
 
-The quickstart Environment checks for `tmux` but does not install it. Verify
-`tmux -V` in the actual development image. If it is missing, provide an image
-with tmux or a reviewed non-root Environment bootstrap compatible with the
-image's architecture and runtime libraries. See the [live trial](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial).
+### Automatic tmux setup
+
+Starting in v1.7.1, every Task and Workspace checks `tmux -V` after custom
+bootstrap. No Environment or Runtime setting is required. An existing tmux
+must work; Autocode does not replace a broken executable.
+
+If tmux is absent, Autocode downloads the pinned CentOS Stream 9 tmux RPM
+(`3.2a-7.el9`) for Linux x86_64 or arm64, checks its SHA-256, extracts only
+the executable and tests it before installing it in `$HOME/.local/bin`.
+It does not run a package manager or need root. The final development
+container needs writable, executable home storage, HTTPS access to
+`mirror.stream.centos.org`, `curl`, `sha256sum`, `rpm2archive`, `tar` and
+compatible runtime libraries. A download, checksum or execution failure
+stops preparation with `BootstrapFailed` before agent launch.
+
+For offline networks, different platforms or incompatible libraries, supply
+a working tmux in the development image or in your existing bootstrap.
+The [v1.7.0 trial](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial)
+records the earlier behavior, not a live test of the installer.
+
 OMP/Codex packaging and architecture selection belong to provider injectors, never
 fallback Runtime downloads. Supply a genuinely compatible editor/utility bootstrap
 for another platform; do not weaken pod security to compensate. The executor
@@ -365,8 +381,8 @@ is recorded in [development](/v1.7/contributing/development/#validation-records)
 
 Use `runtime.yaml` (OpenCode), `omp-runtime.yaml`, `codex-runtime.yaml` and
 `claude-runtime.yaml` in `public/examples/v1.7/`. The `coding-tools` Environment in
-`environment.yaml` supplies tmux, secondary registry-injected Codex, editor resources
-and artifact/MCP composition. Configure its referenced services/assets before use.
+`environment.yaml` sets editor resources. The separate `secondary-codex-environment.yaml`
+example requests registry-injected Codex for use with a different primary tool.
 Choose one primary Runtime per Agent; Environment tools are not concurrent sessions.
 
 OMP defaults to the user's native profile/auth/model; a task-only config overlay
@@ -389,4 +405,4 @@ promised by `persistUserHome`. Retention is not a cross-task credential-sharing 
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

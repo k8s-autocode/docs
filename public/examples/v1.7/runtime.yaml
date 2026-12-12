@@ -23,7 +23,6 @@ spec:
     - name: maxTokens
       type: Integer
       default: "8192"
-  # Supply tmux from coding-tools Environment; registry injection does not install it.
   env:
     OPENCODE_CONFIG: $(files.profile)
     # The installed registry wrapper otherwise defaults these paths to /tmp/opencode-home.

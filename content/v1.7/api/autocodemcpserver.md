@@ -7,7 +7,7 @@ description: "Generated AutocodeMCPServer API contract for v1.7"
 
 > Generated. Do not edit by hand.
 
-Product release: `v1.7.0`; commit: `13a8fa3d1d85b305865e004703c3e3861117758a`.
+Product release: `v1.7.1`; commit: `bdb64ea310186425bd2251686fed561f92cdcbc3`.
 
 Kubernetes API: `autocode.k8s-autocode.dev/v1alpha1`. Scope: **Namespaced**. Served: **true**. Storage version: **true**.
 

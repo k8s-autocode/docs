@@ -1,5 +1,5 @@
 {
-  "commit": "13a8fa3d1d85b305865e004703c3e3861117758a",
+  "commit": "bdb64ea310186425bd2251686fed561f92cdcbc3",
   "sha256": {
     "autocodeagent-v1alpha1.json": "98d9ec3bec3be3c8b2dbd3f00bf69cab09933537e99052adfdb743d6c34aeb53",
     "autocodeartifactsource-v1alpha1.json": "b8677e248d5a72e4de4f979c42af5db334931c9c3cdaabd949c0eb3771b90e69",
@@ -10,5 +10,5 @@
     "autocodetask-v1alpha1.json": "5730ed1a679b5ea47468af53e9385726df10fe2a7265d0d4eb003c4ee32f306c",
     "autocodeworkspace-v1alpha1.json": "fad7b28c5a6f8c303732c74e49074dfec08ce98d5cae88848d98f87bfe3a21b5"
   },
-  "tag": "v1.7.0"
+  "tag": "v1.7.1"
 }

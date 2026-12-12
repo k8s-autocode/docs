@@ -5,11 +5,11 @@ description: Run a bounded task and a persistent workspace in an administrator-p
 
 # Developer quickstart
 
-Release **v1.7.0**, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. **Check for tmux before starting.** On [Dev Spaces 3.31.5](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial), checkout and tool injection succeeded but the default development image lacked tmux. No model was run. Do not send an inference request until your administrator authorizes the provider, credentials and model cost.
+Release **v1.7.1**, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Start with the shell-only Workspace if you want to check setup without running a model. Do not send an inference request until your administrator authorizes the provider, credentials and model cost.
 
 ## Before you start
 
-Use your own namespace-scoped Kubernetes identity. An administrator must complete the [administrator quickstart](/v1.7/getting-started/administrator/), including enrollment, an installed `openai/codex:v0.163.0` bundle, private native authentication, compatible editor, persistent storage, Git and tmux. Autocode does not install Che, providers or models. Do not use a controller or bootstrap ServiceAccount as your user.
+Use your own namespace-scoped Kubernetes identity. An administrator must complete the [administrator quickstart](/v1.7/getting-started/administrator/), including enrollment, an installed `openai/codex:v0.163.0` bundle, private native authentication, compatible editor, persistent storage and Git. Autocode does not install Che, providers or models. Do not use a controller or bootstrap ServiceAccount as your user.
 
 Set `WORKSPACE_NAMESPACE` locally to your approved namespace. These commands do not change the current context:
 
@@ -38,7 +38,9 @@ Download [Codex Runtime](/examples/v1.7/codex-runtime.yaml), [Environment](/exam
 kubectl apply -n "$WORKSPACE_NAMESPACE" -f environment.yaml -f codex-runtime.yaml -f codex-agent.yaml
 ```
 
-The Environment checks installed Git/tmux; it does not download them. The administrator must supply a compatible editor image with these utilities. Codex uses native authentication/model selection and `workspace-write`, without a custom endpoint or unsafe sandbox fallback. Prepare private native authentication before creating an autonomous Task. A login in one persistent Workspace does **not** establish credentials in a newly created Task workspace. Use only a reviewed per-user delivery/storage design; never copy auth into parameters, instructions, YAML or shared namespace mounts.
+You do not need a tmux installation command in the Environment. Starting with v1.7.1, Autocode checks for tmux after bootstrap and installs it if missing on compatible Linux images. On restricted networks, ask your administrator to [provide tmux in the image](/v1.7/guides/runtime-authoring/#automatic-tmux-setup).
+
+Codex uses native authentication/model selection and `workspace-write`, without a custom endpoint or unsafe sandbox fallback. Prepare private native authentication before creating an autonomous Task. A login in one persistent Workspace does **not** establish credentials in a newly created Task workspace. Use only a reviewed per-user delivery/storage design; never copy auth into parameters, instructions, YAML or shared namespace mounts.
 
 ## Run the finite Task
 

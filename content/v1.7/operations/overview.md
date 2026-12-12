@@ -3,7 +3,7 @@ title: "Operations"
 description: "Find release-specific concepts and procedures by the outcome you need."
 ---
 
-Administrators own platform configuration, enrollment and authorization. Users operate only within approved namespaces and credentials. Use the following pages for product v1.7.0; do not mix fields or examples from another release.
+Administrators own platform configuration, enrollment and authorization. Users operate only within approved namespaces and credentials. Use the following pages for the current v1.7 patch; do not mix fields or examples from another release.
 
 - [Administrator preparation and installation](/v1.7/operations/installation/)
 - [OLM Classic and upstream OLM v1](/v1.7/operations/operator-installation/)
@@ -19,4 +19,4 @@ New to Autocode? Read the [glossary](/v1.7/getting-started/glossary/) and use th
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

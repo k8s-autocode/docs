@@ -5,7 +5,7 @@ description: Prepare an existing Che platform and establish explicit publication
 
 # Administrator quickstart
 
-Release **v1.7.0**, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. **Public first-run installation is blocked until matching controller images, CRDs, RBAC, admission policy and release manifests are publicly obtainable.** A source tag or private release is not a public installation artifact. This page does not invent an image URL, publish credentials or require private source access as a user workaround. Obtain a reviewed distribution from the administrator/release publisher before proceeding; verify its product tag, commit, image digests and checksums locally. The developer examples are public, but are not an installation bundle.
+Release **v1.7.1**, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. **Public first-run installation is blocked until matching controller images, CRDs, RBAC, admission policy and release manifests are publicly obtainable.** A source tag or private release is not a public installation artifact. This page does not invent an image URL, publish credentials or require private source access as a user workaround. Obtain a reviewed distribution from the administrator/release publisher before proceeding; verify its product tag, commit, image digests and checksums locally. The developer examples are public, but are not an installation bundle.
 
 ## Platform and authority
 
@@ -26,7 +26,7 @@ kubectl get storageclasses
 kubectl get crd devworkspaces.workspace.devfile.io
 ```
 
-Require one ready CheCluster and exactly one existing labeled AI Tool Registry. Inspect installed editor keys and select explicitly: historical Dev Spaces used `che-code.yaml`, upstream Che `che-code-latest.yaml`. Do not infer the key from the distribution name. Verify storage provisioning, persistent private user home/projects, editor/CLI architecture compatibility, tmux/Git availability, DNS, approved egress and trusted routing certificates. A ready platform is not evidence that a specific provider/model works.
+Require one ready CheCluster and exactly one existing labeled AI Tool Registry. Inspect installed editor keys and select explicitly: historical Dev Spaces used `che-code.yaml`, upstream Che `che-code-latest.yaml`. Do not infer the key from the distribution name. Verify storage provisioning, persistent private user home/projects, editor/CLI architecture compatibility, Git availability, DNS, approved egress and trusted routing certificates. A ready platform is not evidence that a specific provider/model works.
 
 ## Install only reviewed release artifacts
 
@@ -68,13 +68,13 @@ OMP uses init injection; Codex uses bundle injection, including companion execut
 
 Prepare native model configuration/authentication privately before autonomous launch. Standard Codex needs no custom model endpoint. Keep native auth/config in private per-user persistent HOME or reviewed CODEX_HOME; validate login and sandbox behavior with the exact injected provider. Persistence over restart of one Workspace is not persistence into every new Task workspace. Do not mount personal credentials indiscriminately into a shared/headless namespace, commit Secrets, or use Agent parameters for keys. Namespace-wide Che mounts may reach all applicable containers. An existing approved per-user credential delivery design is a prerequisite; the quickstart does not invent one. Custom model profiles require separate protocol/model validation.
 
-Verify `bash`, `timeout`, `git` and `tmux -V` in the final development container. The quickstart Environment does not install utilities. In the [Dev Spaces 3.31.5 trial](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial), the default image lacked tmux even though the provider injector succeeded. Provision a compatible image or a reviewed, checksum-pinned utility bootstrap before asking developers to start work. Do not manually install OMP or Codex.
+Verify `bash`, `timeout` and `git` in the final development container. For tmux, either supply a working executable or check the [automatic setup prerequisites](/v1.7/guides/runtime-authoring/#automatic-tmux-setup). In disconnected environments include tmux in the image. Verify a shell-only Workspace before asking developers to run a Task. The [v1.7.0 Dev Spaces trial](/v1.7/operations/platforms/#dev-spaces-3315-shell-trial) predates automatic setup. Do not manually install OMP or Codex.
 
 ## Verify as the intended developer
 
 Switch to the intended user through your normal authentication mechanism, verify namespace-only RBAC, then follow the [developer quickstart](/v1.7/getting-started/developer/) with the same public pinned-source Task and persistent Workspace. Do not run that path under cluster-admin as proof of developer permissions. Browser identity must be the namespace's real Che user; Kubernetes exec identity is separately authorized by RBAC. Verify denial for an unrelated user without broadening permissions to make attachment pass.
 
-Record sanitized evidence: product tag/13a8fa3d1d85b305865e004703c3e3861117758a, exact Che/DWO/Kubernetes versions and architecture, provider/tag/resolved image digest, namespace readiness match (not raw identity), intended-user RBAC outcomes, Task completion policy/evidence/result, Workspace start/attach/detach/stop/start, cleanup and denied unauthorized access. Do not publish hostnames, tokens, private paths or raw manifests/logs.
+Record sanitized evidence: product tag/bdb64ea310186425bd2251686fed561f92cdcbc3, exact Che/DWO/Kubernetes versions and architecture, provider/tag/resolved image digest, namespace readiness match (not raw identity), intended-user RBAC outcomes, Task completion policy/evidence/result, Workspace start/attach/detach/stop/start, cleanup and denied unauthorized access. Do not publish hostnames, tokens, private paths or raw manifests/logs.
 
 OpenShift Dev Spaces provider/auth/sandbox Task completion and persistent Workspace attachment remain **unverified**, and upstream Che is separately **unverified** for this exact path. Static schema/reference validation cannot satisfy those live gates. An approved disposable Che/Kubernetes environment can exercise upstream behavior; it cannot substitute for the requested real OpenShift proof. Private artifact access is a publishing blocker, not evidence that users must gain private repository access.
 

@@ -6,4 +6,3 @@ spec:
   tools:
     - providerID: openai/codex
       tag: v0.163.0
-  requiredBinaries: [tmux, git]

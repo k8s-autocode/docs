@@ -7,7 +7,7 @@ description: "Choose OLM Classic or the pinned upstream OLM v1 path without mixi
 
 Install once cluster-wide using AllNamespaces only. OwnNamespace, SingleNamespace and MultiNamespace are not supported. Do not combine direct manifests, Classic and OLM v1 over the same resources. Che/Dev Spaces, DWO, registry providers, identity, routing and storage must already exist; complete [administrator preparation](/v1.7/operations/installation/).
 
-Obtain matching product v1.7.0 release assets and SHA256SUMS from the administrator-approved artifact distribution. Download availability and image pull authorization are separate from source provenance. The commands below run in the directory containing those reviewed assets. Inspect namespace, platform namespace, exact administrator identity and image/catalog digests before applying; do not strip digest pins to bypass private-image pull failures. Configure registry access for the catalog, bundle puller and workload nodes separately.
+Obtain matching release assets and SHA256SUMS from the administrator-approved artifact distribution for the release identified below. Download availability and image pull authorization are separate from source provenance. The commands below run in the directory containing those reviewed assets. Inspect namespace, platform namespace, exact administrator identity and image/catalog digests before applying; do not strip digest pins to bypass private-image pull failures. Configure registry access for the catalog, bundle puller and workload nodes separately.
 
 The controller image supplies separate workload and namespace-bootstrap Deployments/ServiceAccounts. Both Lease namespaces are installation-local. The workload identity has cluster discovery, not cluster Secret/exec. Bootstrap installs sensitive workload grants only into enrolled namespaces. The v1 installer is a third identity with installation authority, not a workload runtime identity. Label-filtered caches are not authorization boundaries.
 
@@ -58,4 +58,4 @@ Only resume after namespace readiness equals its actual UID. Enrollment removal 
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

@@ -24,7 +24,7 @@ Autocode v1.7.0 on OpenShift 4.22.25 (Kubernetes 1.35.10, amd64), Dev Spaces 3.3
 
 - The original Go sample failed with `BootstrapUpdateFailed`: admission rejected command IDs already defined in its parent (`build-image`, `deploy`, `deployk8s`). A devfile merge error is not an absent devfile.
 - The [corrected sample](/v1.7/getting-started/developer/#run-the-finite-task) selected `PlatformDefault`. The shell-only Workspace recorded the exact pinned source commit. The editor and Codex v0.163.0 injectors exited successfully and the final container had `codex`, Git, Bash and `timeout`, but not `tmux`.
-- The Workspace reported `BootstrapFailed` before a session started. A running Pod and an installed CLI are not sufficient. Check `command -v tmux` and `tmux -V` in the final development container. Supply a compatible development image or an administrator-approved utility bootstrap before retrying.
+- The Workspace reported `BootstrapFailed` before a session started. A running Pod and an installed CLI are not sufficient. This trial predates [automatic tmux setup in v1.7.1](/v1.7/guides/runtime-authoring/#automatic-tmux-setup). That change has not been validated on this cluster.
 
 Both test Workspaces, their DevWorkspaces and the temporary Agent, Runtime and Environment were removed. No Task, inference, login, sandbox, attach, restart, browser identity or least-privilege validation is claimed. This trial does not establish upstream Che behavior.
 
@@ -40,4 +40,4 @@ State product tag/SHA, exact Che/Dev Spaces and DWO versions, node architecture,
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

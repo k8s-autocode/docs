@@ -7,7 +7,7 @@ Normally, each new Task or Workspace has its own home and its own login. Enable 
 
 ## Install the optional broker
 
-Use the product v1.7.0 controller image containing `/credential-sync`. Earlier images, including v1.6.2, do not contain this binary. Use an immutable deployed image digest for the broker and sidecar. The broker is independent of Task and Workspace lifecycles; do not install it in a namespace controlled by workspace users.
+Use the matching v1.7 controller image containing `/credential-sync`. Images before v1.7.0, including v1.6.2, do not contain this binary. Use an immutable deployed image digest for the broker and sidecar. The broker is independent of Task and Workspace lifecycles; do not install it in a namespace controlled by workspace users.
 
 1. In `autocode-system`, provision a TLS serving Secret named `autocode-credential-broker-tls` (`tls.crt`, `tls.key`) whose certificate covers `autocode-credential-broker.autocode-system.svc`. Use your cluster certificate management process. Do not disable TLS verification.
 2. Pre-create an **empty, private** Secret `autocode-codex-auth` in that namespace. Do not attach DWO auto-mount or Autocode materialization labels. Do not mount this Secret in any Pod. Leave the data key absent for first login. Never put a real login in a manifest, command argument, terminal transcript or issue.
@@ -25,7 +25,7 @@ Use the product v1.7.0 controller image containing `/credential-sync`. Earlier i
 }
 ```
 
-4. Obtain `k8s-autocode-credential-broker.yaml` and its matching checksum from the administrator-approved product v1.7.0 release distribution, inspect its image digest and namespace/RBAC/configuration, then apply that local release file after preparing steps 1–3. The source Kustomize overlay is an optional equivalent for authorized implementation contributors, not required public reading. The Service stays cluster-internal. The broker can create TokenReviews and get/update **only the named Secret**; it cannot list or create Secrets. For another key, provision a separate Secret and explicitly extend the namespaced Role and mapping. Restart the broker after changing its configuration or TLS material.
+4. Obtain `k8s-autocode-credential-broker.yaml` and its matching checksum from the administrator-approved release distribution, inspect its image digest and namespace/RBAC/configuration, then apply that local release file after preparing steps 1–3. The source Kustomize overlay is an optional equivalent for authorized implementation contributors, not required public reading. The Service stays cluster-internal. The broker can create TokenReviews and get/update **only the named Secret**; it cannot list or create Secrets. For another key, provision a separate Secret and explicitly extend the namespaced Role and mapping. Restart the broker after changing its configuration or TLS material.
 5. Configure the workload controller with `--credential-sync-image=<approved image digest>` and `--credential-broker-url=https://autocode-credential-broker.autocode-system.svc:8443`. For a private issuing CA, set `--credential-broker-ca-configmap=autocode-broker-ca` and create an administrator-controlled ConfigMap of that name in each participating workspace namespace with the public CA under `ca.crt`. Never put a CA private key or the broker's serving key in a workspace.
 6. Restrict who may create Pods with the allowlisted ServiceAccount, request tokens for it, exec in its Pods, modify its Runtime/devfiles, or administer its namespace. Anyone with such access may be able to use or change the shared login. Protect Secret backups and enable encryption at rest. Configure network policy appropriate to your cluster. A Pod-bound token identifies a Pod, not an individual container or human user.
 
@@ -76,4 +76,4 @@ Secret version checks prevent lost updates **after** a credential has been writt
 
 ## Release scope
 
-Product v1.7.0, commit `13a8fa3d1d85b305865e004703c3e3861117758a`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.7.1, commit `bdb64ea310186425bd2251686fed561f92cdcbc3`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.

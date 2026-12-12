@@ -1,0 +1,408 @@
+{
+  "apiVersion": "autocode.k8s-autocode.dev/v1alpha1",
+  "kind": "AutocodeRuntime",
+  "schema": {
+    "description": "AutocodeRuntime describes a CLI without a controller-side agent-specific driver.",
+    "properties": {
+      "apiVersion": {
+        "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+        "type": "string"
+      },
+      "kind": {
+        "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "spec": {
+        "description": "AutocodeRuntimeSpec defines binary provisioning and invocation, not per-task instructions.",
+        "properties": {
+          "bootstrap": {
+            "description": "Bootstrap is run before launch, after any Environment bootstrap, in order. Commands must be\nidempotent across interrupted startup.",
+            "items": {
+              "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+              "properties": {
+                "args": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "command": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "completionStrategy": {
+            "default": "ProcessExit",
+            "description": "ProcessExit reports process success only. Manual requires an authorized completion annotation.",
+            "enum": [
+              "ProcessExit",
+              "Manual"
+            ],
+            "type": "string"
+          },
+          "credentialSync": {
+            "description": "CredentialSync synchronizes only explicitly named credential files. Credential\ncontents are never rendered into Runtime parameters or resource status.",
+            "items": {
+              "description": "CredentialSync configures one opaque credential file synchronized by the broker.\nRemote Secret names, data keys and broker endpoints are administrator configuration.",
+              "properties": {
+                "config": {
+                  "description": "CredentialSyncFileConfig names a logical broker key and its native local file.",
+                  "properties": {
+                    "direction": {
+                      "default": "Bidirectional",
+                      "enum": [
+                        "Bidirectional"
+                      ],
+                      "type": "string"
+                    },
+                    "key": {
+                      "description": "Key is an allowlisted logical broker key, never a Kubernetes Secret name.",
+                      "maxLength": 63,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    },
+                    "mode": {
+                      "default": "0600",
+                      "enum": [
+                        "0600"
+                      ],
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Path is a literal, clean absolute file path under /home/user, outside reserved\ncontroller state. Project paths are forbidden to prevent Git result publication.\nBasenames beginning .autocode- are reserved for credential adapter state.",
+                      "maxLength": 1024,
+                      "minLength": 1,
+                      "pattern": "^/home/user/.+$",
+                      "type": "string",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "credential file basename uses reserved .autocode- prefix",
+                          "rule": "!self.matches('(^|/)[.]autocode-[^/]*$')"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "type": {
+                  "enum": [
+                    "file"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "config",
+                "type"
+              ],
+              "type": "object"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "env": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Env contains non-secret configuration and supports $(...) substitutions. Use Che's namespace\nSecret mounts for credentials.",
+            "type": "object"
+          },
+          "files": {
+            "description": "Files are rendered and written after bootstrap, before the agent launches.",
+            "items": {
+              "description": "GeneratedFile is agent-native configuration rendered and written before launch.\nContent must not contain secret material; reference Che-mounted Secret environment variables or files instead.",
+              "properties": {
+                "content": {
+                  "description": "Content is rendered with the selected Engine.",
+                  "type": "string"
+                },
+                "engine": {
+                  "default": "Placeholder",
+                  "description": "Engine selects Placeholder (one-pass $(...) substitution, as in argv) or GoTemplate (Go\ntext/template over task, parameter, file and MCP data, for iteration such as MCP server lists).",
+                  "enum": [
+                    "Placeholder",
+                    "GoTemplate"
+                  ],
+                  "type": "string"
+                },
+                "location": {
+                  "default": "Task",
+                  "description": "Location selects the persistent base directory: Task (task-scoped state under the workspace home) or Home.",
+                  "enum": [
+                    "Task",
+                    "Home"
+                  ],
+                  "type": "string"
+                },
+                "mode": {
+                  "default": "0600",
+                  "description": "Mode is the octal file permission.",
+                  "pattern": "^0[0-7]{3}$",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name identifies the file in $(files.NAME), which expands to its absolute path.",
+                  "maxLength": 63,
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Path is relative to Location and supports $(...) substitutions; it cannot escape Location.",
+                  "maxLength": 1024,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "content",
+                "name",
+                "path"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "launch": {
+            "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+            "properties": {
+              "args": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "command": {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "type": "object"
+          },
+          "parameters": {
+            "description": "Parameters declares typed settings resolved from Runtime default, Agent value, then Task override.",
+            "items": {
+              "description": "ParameterSpec declares one typed, non-secret Runtime setting referenced as $(params.NAME).",
+              "properties": {
+                "default": {
+                  "description": "Default applies when neither the Agent nor the Task supplies a value.",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "enum": {
+                  "description": "Enum restricts effective values when non-empty.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "maxLength": 63,
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+                  "type": "string"
+                },
+                "required": {
+                  "description": "Required rejects tasks whose effective value is absent. An optional parameter without a value\nis unset, and referencing it is a rendering error.",
+                  "type": "boolean"
+                },
+                "type": {
+                  "default": "String",
+                  "description": "Type validates supplied values. $(params.NAME|json) renders Integer and Boolean values as native JSON literals.",
+                  "enum": [
+                    "String",
+                    "Integer",
+                    "Boolean"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "x-kubernetes-list-map-keys": [
+              "name"
+            ],
+            "x-kubernetes-list-type": "map"
+          },
+          "recovery": {
+            "description": "Recovery resumes only an explicitly named native session after a confirmed pod replacement.\nIt never replays the original task instructions.",
+            "properties": {
+              "check": {
+                "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              },
+              "identity": {
+                "description": "Identity prints exactly one task-owned native session ID/path after launch.",
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              },
+              "maxAttempts": {
+                "format": "int32",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "resume": {
+                "description": "ExecCommand is a literal argv; documented $(...) substitutions are expanded once.",
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "command": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "check",
+              "identity",
+              "maxAttempts",
+              "resume"
+            ],
+            "type": "object"
+          },
+          "requiredBinaries": {
+            "description": "RequiredBinaries are checked after bootstrap, including tmux and every injected registry tool binary.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "runtimeEvents": {
+            "description": "RuntimeEvents opts into task-launch-scoped advisory telemetry, not completion.",
+            "properties": {
+              "version": {
+                "enum": [
+                  1
+                ],
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "type": "object"
+          },
+          "terminalStrategy": {
+            "default": "Tmux",
+            "enum": [
+              "Tmux"
+            ],
+            "type": "string"
+          },
+          "tool": {
+            "description": "Tool optionally selects the Runtime's executable from the Che AI Tool Registry. Runtimes whose CLI\nis not a registry entry provision it with pinned Bootstrap commands instead.",
+            "properties": {
+              "providerID": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tag": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "providerID",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "workingDirectory": {
+            "description": "WorkingDirectory defaults to the cloned project's root; supports $(...) substitutions.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "launch"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "spec"
+    ],
+    "type": "object"
+  },
+  "scope": "Namespaced",
+  "served": true,
+  "storage": true
+}
