@@ -91,7 +91,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 				</Markdown>
 			</DocsBody>
 			<div className="page-tools">
-				<a href={`${page.url}index.md`}>View Markdown</a>
+				<a href="./index.md">View Markdown</a>
 			</div>
 		</DocsPage>
 	);
