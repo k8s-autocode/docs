@@ -1,13 +1,32 @@
 ---
 title: "AutocodeArtifactSource"
-description: "Generated AutocodeArtifactSource API contract for v1.9"
+description: "AutocodeArtifactSource delivers skills, rules, extensions and other files into workspaces."
 ---
 
 # AutocodeArtifactSource
 
-> Generated. Do not edit by hand.
+## YAML examples
 
-Product release: `v1.9.0`; commit: `a41679983396e4cb6ac07b36f3fed1b62c338fb8`.
+[Download artifactsource.yaml](/examples/v1.9/artifactsource.yaml) · [Jump to fields](#fields)
+
+Prepare the referenced resources and any required credentials before applying this manifest.
+
+```yaml
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeArtifactSource
+metadata:
+  name: agent-assets
+spec:
+  artifacts:
+    - name: repository-rules
+      target: /projects/source/AUTOCODE-RULES.md
+      inline:
+        content: |
+          Inspect existing documentation. Do not push or open pull requests.
+```
+
+
+## API contract
 
 Kubernetes API: `autocode.k8s-autocode.dev/v1alpha1`. Scope: **Namespaced**. Served: **true**. Storage version: **true**.
 
@@ -15,13 +34,12 @@ This reference describes the structural CRD contract. CEL rules are reproduced v
 
 Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.
 
-## YAML examples
-
-- [artifactsource.yaml](/examples/v1.9/artifactsource.yaml)
 
 ## Fields
 
-Required means required by the immediate parent when that parent is present. Defaults are server-side schema defaults, not client-side substitutions. Missing descriptions are explicitly identified rather than inferred.
+Required means required by the parent schema when that parent is present. Always include `apiVersion`, `kind` and `metadata` in your manifest. Defaults are applied by the server.
+
+**spec**: [`artifacts`](#specartifacts)
 
 ### Resource
 
@@ -29,15 +47,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeArtifactSource delivers skills, rules, extensions and other files into workspaces.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "spec"
-  ]
-}
-```
+- **Required child fields**: `spec`
 
 ### apiVersion
 
@@ -70,15 +80,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeArtifactSourceSpec lists artifacts materialized in declaration order.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "artifacts"
-  ]
-}
-```
+- **Required child fields**: `artifacts`
 
 ### spec.artifacts
 
@@ -86,18 +88,13 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Maximum items** (`maxItems`): `64`
 
-```json
-{
-  "maxItems": 64,
-  "minItems": 1,
-  "x-kubernetes-list-map-keys": [
-    "name"
-  ],
-  "x-kubernetes-list-type": "map"
-}
-```
+- **Minimum items** (`minItems`): `1`
+
+- **List map keys**: `name`
+
+- **List behavior** (`x-kubernetes-list-type`): `map`
 
 ### spec.artifacts[]
 
@@ -105,21 +102,15 @@ Type: `object`. Required: **no**.
 
 ArtifactEntry materializes one source at an absolute target below /home/user or /projects.
 
-Constraints and schema annotations:
+- **Required child fields**: `name`, `target`
 
-```json
-{
-  "required": [
-    "name",
-    "target"
-  ],
-  "x-kubernetes-validations": [
-    {
-      "message": "exactly one of git, configMap, secret, inline or oci is required",
-      "rule": "(has(self.git) ? 1 : 0) + (has(self.configMap) ? 1 : 0) + (has(self.secret) ? 1 : 0) + (has(self.inline) ? 1 : 0) + (has(self.oci) ? 1 : 0) == 1"
-    }
-  ]
-}
+**CEL validation rules** (`x-kubernetes-validations`):
+
+```yaml
+x-kubernetes-validations:
+- message: exactly one of git, configMap, secret, inline or oci is required
+  rule: '(has(self.git) ? 1 : 0) + (has(self.configMap) ? 1 : 0) + (has(self.secret)
+    ? 1 : 0) + (has(self.inline) ? 1 : 0) + (has(self.oci) ? 1 : 0) == 1'
 ```
 
 ### spec.artifacts[].configMap
@@ -129,15 +120,7 @@ Type: `object`. Required: **no**.
 ObjectArtifact selects a same-namespace ConfigMap or Secret. With Key, the target is one file;
 without Key, the target is a directory containing one file per key.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "name"
-  ]
-}
-```
+- **Required child fields**: `name`
 
 ### spec.artifacts[].configMap.key
 
@@ -151,13 +134,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.artifacts[].git
 
@@ -165,16 +142,7 @@ Type: `object`. Required: **no**.
 
 GitArtifact copies a repository tree, a subdirectory or one file. Prefer an immutable commit SHA.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "repository",
-    "revision"
-  ]
-}
-```
+- **Required child fields**: `repository`, `revision`
 
 ### spec.artifacts[].git.path
 
@@ -188,13 +156,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.artifacts[].git.revision
 
@@ -202,13 +164,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.artifacts[].inline
 
@@ -216,15 +172,7 @@ Type: `object`. Required: **no**.
 
 InlineArtifact is literal non-secret file content.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "content"
-  ]
-}
-```
+- **Required child fields**: `content`
 
 ### spec.artifacts[].inline.content
 
@@ -239,13 +187,7 @@ Type: `string`. Required: **no**.
 Mode, when set, applies to every materialized regular file. Otherwise Git and OCI modes are
 preserved, ConfigMap and inline files are 0644 and Secret files are 0600.
 
-Constraints and schema annotations:
-
-```json
-{
-  "pattern": "^0[0-7]{3}$"
-}
-```
+- **Pattern** (`pattern`): `^0[0-7]{3}$`
 
 ### spec.artifacts[].name
 
@@ -253,13 +195,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
-}
-```
+- **Pattern** (`pattern`): `^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`
 
 ### spec.artifacts[].oci
 
@@ -267,15 +203,7 @@ Type: `object`. Required: **no**.
 
 OCIArtifact downloads an OCI image or artifact and materializes its layers. Prefer a digest.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "reference"
-  ]
-}
-```
+- **Required child fields**: `reference`
 
 ### spec.artifacts[].oci.pullSecret
 
@@ -289,13 +217,7 @@ Type: `string`. Required: **yes**.
 
 Reference is REGISTRY/REPOSITORY@sha256:DIGEST or a tag, which is resolved and recorded.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.artifacts[].policy
 
@@ -303,17 +225,9 @@ Type: `string`. Required: **no**.
 
 Replace swaps the whole target atomically; CopyIfAbsent leaves an existing target untouched.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Replace`
 
-```json
-{
-  "default": "Replace",
-  "enum": [
-    "Replace",
-    "CopyIfAbsent"
-  ]
-}
-```
+- **Allowed values**: `Replace`, `CopyIfAbsent`
 
 ### spec.artifacts[].secret
 
@@ -322,15 +236,7 @@ Type: `object`. Required: **no**.
 ObjectArtifact selects a same-namespace ConfigMap or Secret. With Key, the target is one file;
 without Key, the target is a directory containing one file per key.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "name"
-  ]
-}
-```
+- **Required child fields**: `name`
 
 ### spec.artifacts[].secret.key
 
@@ -344,13 +250,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.artifacts[].target
 
@@ -358,12 +258,13 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `1024`
 
-```json
-{
-  "maxLength": 1024,
-  "pattern": "^/"
-}
-```
+- **Pattern** (`pattern`): `^/`
+
+## Provenance
+
+> Generated. Do not edit by hand.
+
+Product release: `v1.9.0`; commit: `a41679983396e4cb6ac07b36f3fed1b62c338fb8`.
 

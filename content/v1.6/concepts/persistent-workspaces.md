@@ -106,11 +106,11 @@ new Workspace for a different request. Start/stop is explicit:
 
 ```sh
 kubectl patch acw omp-playground -n autocode-workspaces --type=merge \
-  -p '{"spec":{"state":"Stopped"}}'
+  -p 'spec: {state: Stopped}'
 kubectl wait acw/omp-playground -n autocode-workspaces \
   --for=jsonpath='{.status.phase}'=Stopped --timeout=180s
 kubectl patch acw omp-playground -n autocode-workspaces --type=merge \
-  -p '{"spec":{"state":"Running"}}'
+  -p 'spec: {state: Running}'
 ```
 
 Stop shuts down the managed session where possible and stops, but does not delete,

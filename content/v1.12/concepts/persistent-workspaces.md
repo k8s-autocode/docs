@@ -3,17 +3,9 @@ title: "Persistent interactive Workspaces"
 description: "Create, attach, stop and delete human-led workspaces without confusing them with finite Tasks."
 ---
 
-The resource requires product v1.3.0 or later. Install the controller and CRDs from
-the same release. Product v1.3.2 automatically delivers editor extension
-0.7.0 to fresh managed Che-Code workspaces. Existing Workspaces with committed
-sessions require v1.3.3 or later for delivery on a controlled stop/start.
-See [installation](/v1.12/operations/installation/).
+For a first session, [open a shell without a model account](/v1.12/getting-started/first-workspace/). This guide covers preparing a Workspace with coding tools, automatically starting an agent and recovering a session.
 
-`AutocodeWorkspace` (`acw`) declares a fully configured, persistent experimentation
-environment in the managed namespace. It uses the same Agent → Runtime → optional
-Environment chain as a Task, including the installed Che editor, registry tools,
-bootstrap, generated files, artifacts, MCP configuration and browser-user policy.
-It is not a reusable execution target for Tasks.
+An `AutocodeWorkspace` (`acw`) keeps a checkout for you. It uses the same [Agent, Runtime and optional Environment](/v1.12/concepts/resource-model/) as a Task. It is not a target for Tasks. You choose when to start and stop it, and you are responsible for saving and publishing your changes.
 
 Repository devfiles are optional from v1.6.1. Native DWO bootstrap applies a usable
 root `devfile.yaml` or `.devfile.yaml`; its no-usable-devfile result automatically
@@ -116,10 +108,10 @@ This is a one-way change. Save work and detach. Review the current Runtime, its 
 
 ```sh
 : "${WORKSPACE_NAMESPACE:?Set the enrolled namespace}" "${WORKSPACE:?Set the prepared shell name}"
-kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"state":"Stopped"}}'
+kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {state: Stopped}'
 kubectl wait acw/"$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --for=jsonpath='{.status.phase}'=Stopped --timeout=180s || exit 1
-kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"launchMode":"Agent"}}' || exit 1
-kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"state":"Running"}}'
+kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {launchMode: Agent}' || exit 1
+kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {state: Running}'
 kubectl wait acw/"$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --for=condition=Ready --timeout=5m || exit 1
 autocodectl workspace attach "$WORKSPACE" -n "$WORKSPACE_NAMESPACE"
 ```
@@ -134,11 +126,11 @@ new Workspace for a different request. Start/stop is explicit:
 
 ```sh
 kubectl patch acw codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge \
-  -p '{"spec":{"state":"Stopped"}}'
+  -p 'spec: {state: Stopped}'
 kubectl wait acw/codex-playground -n "$WORKSPACE_NAMESPACE" \
   --for=jsonpath='{.status.phase}'=Stopped --timeout=180s
 kubectl patch acw codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge \
-  -p '{"spec":{"state":"Running"}}'
+  -p 'spec: {state: Running}'
 ```
 
 Stop shuts down the managed session where possible and stops, but does not delete,

@@ -11,7 +11,8 @@ for (const p of pages) put(p.url + "index.md", p.raw);
 put(
 	"search-index.json",
 	JSON.stringify(
-		pages.map(({ title, description, body, url, version }) => ({
+		pages.map(({ title, description, body, url, version, section }) => ({
+			section,
 			title,
 			description,
 			body,

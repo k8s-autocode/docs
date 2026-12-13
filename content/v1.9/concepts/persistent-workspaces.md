@@ -112,11 +112,11 @@ new Workspace for a different request. Start/stop is explicit:
 
 ```sh
 kubectl patch acw codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge \
-  -p '{"spec":{"state":"Stopped"}}'
+  -p 'spec: {state: Stopped}'
 kubectl wait acw/codex-playground -n "$WORKSPACE_NAMESPACE" \
   --for=jsonpath='{.status.phase}'=Stopped --timeout=180s
 kubectl patch acw codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge \
-  -p '{"spec":{"state":"Running"}}'
+  -p 'spec: {state: Running}'
 ```
 
 Stop shuts down the managed session where possible and stops, but does not delete,

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
 	metadataBase: new URL("https://docs.k8s-autocode.dev"),
 	title: { default: "Autocode documentation", template: "%s · Autocode docs" },
 	description:
-		"Release-specific guides and API reference for Autocode on Kubernetes.",
+		"Run coding agents in Kubernetes with Eclipse Che or OpenShift Dev Spaces. Start with a Git check, run an agent and review its changes.",
 	icons: { icon: "/assets/brand/mark.svg" },
 	openGraph: {
 		type: "website",
@@ -19,9 +19,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 		<html lang="en" suppressHydrationWarning>
 			<body className="flex min-h-screen flex-col">
 				<RootProvider search={{ enabled: false }}>
-					<a className="skip-link" href="#nd-page">
-						Skip to content
-					</a>
 					{children}
 				</RootProvider>
 			</body>

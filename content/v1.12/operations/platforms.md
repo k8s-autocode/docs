@@ -23,7 +23,7 @@ Persistent Workspaces and local editor integration have recorded fixture/local v
 Autocode v1.7.0 on OpenShift 4.22.25 (Kubernetes 1.35.10, amd64), Dev Spaces 3.31.5 and DevWorkspace Operator 1.1.1, in an enrolled non-production namespace:
 
 - The original Go sample failed with `BootstrapUpdateFailed`: admission rejected command IDs already defined in its parent (`build-image`, `deploy`, `deployk8s`). A devfile merge error is not an absent devfile.
-- The [corrected sample](/v1.12/getting-started/developer/#run-the-finite-task) selected `PlatformDefault`. The shell-only Workspace recorded the exact pinned source commit. The editor and Codex v0.163.0 injectors exited successfully and the final container had `codex`, Git, Bash and `timeout`, but not `tmux`.
+- The corrected sample using [the docs repository](/examples/v1.12/workspace.yaml) selected `PlatformDefault`. The shell-only Workspace recorded the exact pinned source commit. The editor and Codex v0.163.0 injectors exited successfully and the final container had `codex`, Git, Bash and `timeout`, but not `tmux`.
 - The Workspace reported `BootstrapFailed` before a session started. A running Pod and an installed CLI are not sufficient. This trial predates [automatic tmux setup in v1.7.1](/v1.12/guides/runtime-authoring/#automatic-tmux-setup). That change has not been validated on this cluster.
 
 Both test Workspaces, their DevWorkspaces and the temporary Agent, Runtime and Environment were removed. No Task, inference, login, sandbox, attach, restart, browser identity or least-privilege validation is claimed. This trial does not establish upstream Che behavior.

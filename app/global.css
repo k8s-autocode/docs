@@ -111,16 +111,20 @@ kbd {
 #nd-page {
 	padding-top: 48px;
 }
-#nd-page h1 {
-	font-size: clamp(32px, 3.8vw, 46px);
+:where(#nd-page) h1 {
+	font-size: 2.5rem;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
 	line-height: 1.12;
 	letter-spacing: -0.035em;
 	font-weight: 600;
-	max-width: 23ch;
+	max-width: 32ch;
 }
-#nd-page > p {
-	font-size: 18px;
-	line-height: 1.65;
+:where(#nd-page) > p {
+	margin-bottom: 0.75rem;
+	max-width: 66ch;
+	font-size: 1.125rem;
+	line-height: 1.55;
 }
 .prose {
 	font-size: 16px;
@@ -128,7 +132,7 @@ kbd {
 	max-width: 74ch;
 }
 .prose h2 {
-	margin-top: 2.4em;
+	margin-top: 1.8em;
 	font-size: 25px;
 	letter-spacing: -0.025em;
 	font-weight: 600;
@@ -142,8 +146,22 @@ kbd {
 .prose h4 {
 	overflow-wrap: anywhere;
 }
-.prose a {
+:where(#nd-page .prose) a {
+	color: var(--color-fd-primary);
+	text-decoration: underline;
 	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	overflow-wrap: anywhere;
+}
+:where(#nd-page .prose) a:where(:hover) {
+	text-decoration-thickness: 2px;
+}
+.prose h2,
+.prose h3 {
+	text-wrap: balance;
+}
+.prose > h2:first-child {
+	margin-top: 0;
 }
 .prose table {
 	display: block;
@@ -153,7 +171,11 @@ kbd {
 .prose code {
 	overflow-wrap: anywhere;
 }
-.prose pre code {
+.prose .code-block pre code {
+	display: block;
+	padding: 0;
+	border: none;
+	background: transparent;
 	overflow-wrap: normal;
 }
 .breadcrumbs {
@@ -161,21 +183,15 @@ kbd {
 	color: var(--color-fd-muted-foreground);
 	margin-bottom: 4px;
 }
-.breadcrumbs a {
+.breadcrumbs a,
+.root-page a,
+.page-tools a {
 	color: var(--color-fd-primary);
 }
 .page-tools {
-	display: flex;
-	justify-content: space-between;
-	gap: 16px;
-	font-size: 12px;
-	color: var(--color-fd-muted-foreground);
-	padding: 0 0 20px;
-	border-bottom: 1px solid var(--color-fd-border);
-	margin-bottom: 20px;
-}
-.page-tools a {
-	color: var(--color-fd-primary);
+	font-size: 0.875rem;
+	padding-top: 16px;
+	border-top: 1px solid var(--color-fd-border);
 }
 .version-note {
 	padding: 12px 16px;
@@ -184,64 +200,72 @@ kbd {
 	background: var(--color-fd-muted);
 	font-size: 14px;
 }
-.start-paths {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	border-block: 1px solid var(--color-fd-border);
-	margin: 32px 0 48px;
+.walkthrough {
+	margin-block: 1.25rem;
+	background: var(--color-fd-muted);
+	border-radius: 8px;
+	padding: 1.25rem 1.5rem;
 }
-.start-paths > a {
-	display: flex;
-	flex-direction: column;
-	padding: 24px 20px 24px 0;
-	text-decoration: none;
-	gap: 7px;
+.walkthrough blockquote {
+	margin: 0;
+	padding: 0 0 1rem;
+	border: 0;
+	border-bottom: 1px solid var(--color-fd-border);
+	color: var(--color-fd-foreground);
+	font-size: 1.125rem;
+	font-style: normal;
+	font-weight: 500;
+	line-height: 1.45;
+	text-wrap: pretty;
 }
-.start-paths > a + a {
-	padding-left: 24px;
-	border-left: 1px solid var(--color-fd-border);
+.walkthrough blockquote::before,
+.walkthrough blockquote::after {
+	content: none;
 }
-.start-paths strong {
-	display: flex;
-	justify-content: space-between;
-	gap: 14px;
-	font-size: 16px;
+.walkthrough ol {
+	margin: 1rem 0 0;
+	padding-left: 1.25rem;
+	list-style: decimal;
+}
+.walkthrough li {
+	margin: 0.625rem 0 0;
+	padding-left: 0.35rem;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+.walkthrough li::marker {
+	color: var(--color-fd-primary);
 	font-weight: 600;
 }
-.start-paths strong span {
-	color: var(--color-fd-primary);
+.prose:has(.walkthrough) h2 {
+	margin-top: 1.4em;
 }
-.start-paths > a > span {
-	font-size: 13px;
+.start-paths {
+	margin: 0 0 2rem;
+	border-top: 1px solid var(--color-fd-border);
+}
+.start-paths > div {
+	display: grid;
+	grid-template-columns: minmax(10rem, 1fr) 2fr;
+	align-items: baseline;
+	gap: 1rem;
+	padding-block: 1rem;
+	border-bottom: 1px solid var(--color-fd-border);
+}
+.start-paths dt,
+.start-paths dd {
+	margin: 0;
+	line-height: 1.5;
+}
+.start-paths dt {
+	font-weight: 600;
+}
+.start-paths dd {
+	font-size: 0.9375rem;
 	color: var(--color-fd-muted-foreground);
 }
-.start-paths a:hover strong {
-	text-decoration: underline;
-	text-underline-offset: 4px;
-}
-.explore {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 12px 32px;
-}
-.explore section {
-	min-width: 0;
-}
-.explore h3 {
-	margin-top: 1em;
-	font-size: 16px;
-}
-.explore ul {
-	list-style: none;
-	padding: 0;
-}
-.explore li {
-	padding: 4px 0;
-	line-height: 1.5;
-	font-size: 14px;
-}
-.machine-links {
-	margin-top: 48px !important;
+.prose .machine-links {
+	margin-top: 3rem;
 	padding-top: 24px;
 	border-top: 1px solid var(--color-fd-border);
 	font-size: 13px;
@@ -258,6 +282,23 @@ kbd {
 	border: 1px solid var(--color-fd-border);
 	border-radius: 7px;
 	background: var(--color-fd-muted);
+}
+.code-block:has(.language-yaml)::before,
+.code-block:has(.language-sh)::before,
+.code-block:has(.language-text)::before {
+	position: absolute;
+	left: 20px;
+	top: 12px;
+	color: var(--color-fd-muted-foreground);
+	font-size: 0.8125rem;
+	font-weight: 500;
+	content: "YAML";
+}
+.code-block:has(.language-sh)::before {
+	content: "Shell";
+}
+.code-block:has(.language-text)::before {
+	content: "Text";
 }
 .code-block button {
 	position: absolute;
@@ -352,19 +393,6 @@ kbd {
 	color: var(--color-fd-muted-foreground);
 	border-top: 1px solid var(--color-fd-border);
 }
-.skip-link {
-	position: fixed;
-	left: 16px;
-	top: -100px;
-	z-index: 100;
-	background: var(--color-fd-background);
-	padding: 10px 18px;
-	border: 1px solid var(--color-fd-border);
-	border-radius: 6px;
-}
-.skip-link:focus {
-	top: 12px;
-}
 .root-page {
 	margin: 15vh auto;
 	padding: 24px;
@@ -376,9 +404,6 @@ kbd {
 	line-height: 1.2;
 	margin-bottom: 20px;
 }
-.root-page a {
-	color: var(--color-fd-primary);
-}
 @media (max-width: 767px) {
 	#nd-page {
 		padding-top: 28px;
@@ -389,21 +414,12 @@ kbd {
 	.prose {
 		font-size: 15px;
 	}
-	.start-paths {
+	.walkthrough {
+		padding: 1rem;
+	}
+	.start-paths > div {
 		grid-template-columns: 1fr;
-		margin: 24px 0 32px;
-	}
-	.start-paths > a + a {
-		padding-left: 0;
-		border-left: 0;
-		border-top: 1px solid var(--color-fd-border);
-	}
-	.start-paths > a {
-		padding: 20px 0;
-	}
-	.explore {
-		grid-template-columns: 1fr;
-		gap: 0;
+		gap: 0.375rem;
 	}
 	.brand img {
 		width: 110px;

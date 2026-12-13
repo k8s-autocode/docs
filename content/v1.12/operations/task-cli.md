@@ -5,9 +5,21 @@ description: "Install the CLI, submit a reviewed request, diagnose failures, sav
 
 Use `autocodectl` v1.12 to work from a terminal with your Kubernetes identity. You can bring changes back without giving the agent Git push access. For this workflow, choose a **Manual** Runtime and ask the agent to stop editing and wait for review. A ProcessExit Task can finish and lose its workspace before you fetch. Use the configured publication workflow instead if you need durable results after completion.
 
+For a guided example with a known repository, [review an agent's patch](/v1.12/guides/review-changes/). To look up one command, start here:
+
+| Goal | Commands |
+| --- | --- |
+| [Find existing work](/v1.12/guides/install-cli/#check-the-installation) | `task list`, `workspace list` |
+| [Create a Task](#review-and-submit) | `task start --dry-run`, `task start` |
+| [Check progress](#observe-one-task) | `task status`, `task watch`, `task attach` |
+| [Bring changes home](#retrieve-before-completion) | `task diff`, `task fetch` |
+| [Finish or stop](#request-completion-or-cancel) | `task complete`, `task cancel` |
+| [Investigate a failure](#diagnose-a-failed-or-stuck-task) | `task diagnose` |
+| [Use a persistent session](#workspace-commands) | `workspace attach`, `workspace refresh` |
+
 ## Install and select a namespace
 
-Follow the [Homebrew and archive instructions](/v1.12/operations/tasks/#native-terminal-access). The public tap does not grant access to private binaries. If you have no release access, obtain a checksum-verified archive from your administrator. Install `kubectl` or `oc` for attachment, retrieval and refresh. Check the installed version, context and namespace before creating anything:
+Follow the [Homebrew and archive instructions](/v1.12/guides/install-cli/). The public tap does not grant access to private binaries. If you have no release access, obtain a checksum-verified archive from your administrator. Install `kubectl` or `oc` for attachment, retrieval and refresh. Check the installed version, context and namespace before creating anything:
 
 ```sh
 autocodectl --version

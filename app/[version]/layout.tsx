@@ -42,14 +42,6 @@ export default async function Layout({
 					/>
 				),
 			}}
-			links={[
-				{ text: "Product", url: "https://k8s-autocode.dev", external: true },
-				{
-					text: "GitHub",
-					url: "https://github.com/k8s-autocode/docs",
-					external: true,
-				},
-			]}
 		>
 			{children}
 		</DocsLayout>

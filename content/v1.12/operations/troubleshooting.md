@@ -1,7 +1,25 @@
 ---
-title: "Troubleshooting and observability"
-description: "Diagnose the responsible layer before changing security, storage or immutable requests."
+title: "Troubleshoot a Task or Workspace"
+description: "Find out why a request is stuck, failed or impossible to attach to."
 ---
+
+## Find the last successful step
+
+If [your first Task](/v1.12/getting-started/developer/) didn't finish, keep the request and check its current state before changing anything. Use your actual name if it isn't `check-readme`. For a Workspace, replace `autocodetask check-readme` with `autocodeworkspace readme-shell`.
+
+```sh
+kubectl get autocodetask check-readme -n "$WORKSPACE_NAMESPACE" \
+  -o jsonpath='{.status.phase}{"\n"}{range .status.conditions[*]}{.type}{": "}{.reason}{"\n"}{end}'
+```
+
+| What you see | Check next |
+| --- | --- |
+| `NotFound` or `Forbidden` | Confirm `kubectl config current-context`, the namespace and the resource name. Ask the administrator to check your access. |
+| `Pending` | Check the named Agent and Runtime in the **same namespace**. If they exist, check [queue limits](/v1.12/operations/tasks/#queue-startup-and-retries). |
+| `Starting` | Check [checkout and devfile selection](/v1.12/concepts/repository-devfiles/#diagnose-bootstrap-failures) and the workspace's Events. |
+| `Running` but attach fails | Check the owner, current session and [exec permissions](/v1.12/operations/tasks/#native-terminal-access). Attach never launches a tool. |
+| `Running` after the agent finished editing | A Manual Task waits for you. [Review and fetch the work](/v1.12/guides/review-changes/) before requesting completion. |
+| `Failed` or `Cancelled` | Inspect the reason and any Git result. Check for remote side effects before submitting a corrected request with a new name. |
 
 ## Capture only bounded safe evidence
 

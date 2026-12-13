@@ -1,13 +1,33 @@
 ---
 title: "AutocodeEnvironment"
-description: "Generated AutocodeEnvironment API contract for v1.6"
+description: "AutocodeEnvironment describes workspace tools and utilities independent of the primary agent."
 ---
 
 # AutocodeEnvironment
 
-> Generated. Do not edit by hand.
+## YAML examples
 
-Product release: `v1.6.2`; commit: `a13c82fbf51c27a2a55391c30833560a0fbf6b61`.
+[Download environment.yaml](/examples/v1.6/environment.yaml) · [Jump to fields](#fields)
+
+Prepare the referenced resources and any required credentials before applying this manifest.
+
+```yaml
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeEnvironment
+metadata:
+  name: coding-tools
+spec:
+  requiredBinaries: [tmux, git]
+  editorResources:
+    memoryRequest: 1Gi
+    memoryLimit: 4Gi
+```
+
+Other examples:
+
+- [secondary-codex-environment.yaml](/examples/v1.6/secondary-codex-environment.yaml)
+
+## API contract
 
 Kubernetes API: `autocode.k8s-autocode.dev/v1alpha1`. Scope: **Namespaced**. Served: **true**. Storage version: **true**.
 
@@ -15,14 +35,12 @@ This reference describes the structural CRD contract. CEL rules are reproduced v
 
 Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.
 
-## YAML examples
-
-- [environment.yaml](/examples/v1.6/environment.yaml)
-- [secondary-codex-environment.yaml](/examples/v1.6/secondary-codex-environment.yaml)
 
 ## Fields
 
-Required means required by the immediate parent when that parent is present. Defaults are server-side schema defaults, not client-side substitutions. Missing descriptions are explicitly identified rather than inferred.
+Required means required by the parent schema when that parent is present. Always include `apiVersion`, `kind` and `metadata` in your manifest. Defaults are applied by the server.
+
+**spec**: [`artifactSources`](#specartifactsources), [`bootstrap`](#specbootstrap), [`editorResources`](#speceditorresources), [`env`](#specenv), [`files`](#specfiles), [`mcpServers`](#specmcpservers), [`requiredBinaries`](#specrequiredbinaries), [`tools`](#spectools)
 
 ### Resource
 
@@ -30,15 +48,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeEnvironment describes workspace tools and utilities independent of the primary agent.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "spec"
-  ]
-}
-```
+- **Required child fields**: `spec`
 
 ### apiVersion
 
@@ -77,13 +87,7 @@ Type: `array`. Required: **no**.
 
 ArtifactSources are materialized in order, after source checkout and before bootstrap.
 
-Constraints and schema annotations:
-
-```json
-{
-  "x-kubernetes-list-type": "set"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `set`
 
 ### spec.artifactSources[]
 
@@ -103,15 +107,7 @@ Type: `object`. Required: **no**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### spec.bootstrap[].args
 
@@ -131,13 +127,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### spec.bootstrap[].command[]
 
@@ -159,22 +149,17 @@ Type: `unspecified`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+**Alternative schemas** (`anyOf`):
 
-```json
-{
-  "anyOf": [
-    {
-      "type": "integer"
-    },
-    {
-      "type": "string"
-    }
-  ],
-  "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
-  "x-kubernetes-int-or-string": true
-}
+```yaml
+anyOf:
+- type: integer
+- type: string
 ```
+
+- **Pattern** (`pattern`): `^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$`
+
+- **Accepts integer or string** (`x-kubernetes-int-or-string`): `true`
 
 ### spec.editorResources.cpuRequest
 
@@ -182,22 +167,17 @@ Type: `unspecified`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+**Alternative schemas** (`anyOf`):
 
-```json
-{
-  "anyOf": [
-    {
-      "type": "integer"
-    },
-    {
-      "type": "string"
-    }
-  ],
-  "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
-  "x-kubernetes-int-or-string": true
-}
+```yaml
+anyOf:
+- type: integer
+- type: string
 ```
+
+- **Pattern** (`pattern`): `^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$`
+
+- **Accepts integer or string** (`x-kubernetes-int-or-string`): `true`
 
 ### spec.editorResources.memoryLimit
 
@@ -205,22 +185,17 @@ Type: `unspecified`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+**Alternative schemas** (`anyOf`):
 
-```json
-{
-  "anyOf": [
-    {
-      "type": "integer"
-    },
-    {
-      "type": "string"
-    }
-  ],
-  "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
-  "x-kubernetes-int-or-string": true
-}
+```yaml
+anyOf:
+- type: integer
+- type: string
 ```
+
+- **Pattern** (`pattern`): `^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$`
+
+- **Accepts integer or string** (`x-kubernetes-int-or-string`): `true`
 
 ### spec.editorResources.memoryRequest
 
@@ -228,22 +203,17 @@ Type: `unspecified`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+**Alternative schemas** (`anyOf`):
 
-```json
-{
-  "anyOf": [
-    {
-      "type": "integer"
-    },
-    {
-      "type": "string"
-    }
-  ],
-  "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
-  "x-kubernetes-int-or-string": true
-}
+```yaml
+anyOf:
+- type: integer
+- type: string
 ```
+
+- **Pattern** (`pattern`): `^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$`
+
+- **Accepts integer or string** (`x-kubernetes-int-or-string`): `true`
 
 ### spec.env
 
@@ -264,16 +234,9 @@ Type: `array`. Required: **no**.
 Files are rendered before Runtime files. They may use $(task.*), $(environment.*) and $(files.*),
 but not Runtime $(params.*).
 
-Constraints and schema annotations:
+- **List map keys**: `name`
 
-```json
-{
-  "x-kubernetes-list-map-keys": [
-    "name"
-  ],
-  "x-kubernetes-list-type": "map"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `map`
 
 ### spec.files[]
 
@@ -282,17 +245,7 @@ Type: `object`. Required: **no**.
 GeneratedFile is agent-native configuration rendered and written before launch.
 Content must not contain secret material; reference Che-mounted Secret environment variables or files instead.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "content",
-    "name",
-    "path"
-  ]
-}
-```
+- **Required child fields**: `content`, `name`, `path`
 
 ### spec.files[].content
 
@@ -307,17 +260,9 @@ Type: `string`. Required: **no**.
 Engine selects Placeholder (one-pass $(...) substitution, as in argv) or GoTemplate (Go
 text/template over task, parameter, file and MCP data, for iteration such as MCP server lists).
 
-Constraints and schema annotations:
+- **Default** (`default`): `Placeholder`
 
-```json
-{
-  "default": "Placeholder",
-  "enum": [
-    "Placeholder",
-    "GoTemplate"
-  ]
-}
-```
+- **Allowed values**: `Placeholder`, `GoTemplate`
 
 ### spec.files[].location
 
@@ -325,17 +270,9 @@ Type: `string`. Required: **no**.
 
 Location selects the persistent base directory: Task (task-scoped state under the workspace home) or Home.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Task`
 
-```json
-{
-  "default": "Task",
-  "enum": [
-    "Task",
-    "Home"
-  ]
-}
-```
+- **Allowed values**: `Task`, `Home`
 
 ### spec.files[].mode
 
@@ -343,14 +280,9 @@ Type: `string`. Required: **no**.
 
 Mode is the octal file permission.
 
-Constraints and schema annotations:
+- **Default** (`default`): `0600`
 
-```json
-{
-  "default": "0600",
-  "pattern": "^0[0-7]{3}$"
-}
-```
+- **Pattern** (`pattern`): `^0[0-7]{3}$`
 
 ### spec.files[].name
 
@@ -358,14 +290,9 @@ Type: `string`. Required: **yes**.
 
 Name identifies the file in $(files.NAME), which expands to its absolute path.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `63`
 
-```json
-{
-  "maxLength": 63,
-  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
-}
-```
+- **Pattern** (`pattern`): `^[a-zA-Z][a-zA-Z0-9_-]*$`
 
 ### spec.files[].path
 
@@ -373,14 +300,9 @@ Type: `string`. Required: **yes**.
 
 Path is relative to Location and supports $(...) substitutions; it cannot escape Location.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `1024`
 
-```json
-{
-  "maxLength": 1024,
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.mcpServers
 
@@ -388,13 +310,7 @@ Type: `array`. Required: **no**.
 
 MCPServers are exposed in declaration order to GoTemplate generated files as .MCPServers.
 
-Constraints and schema annotations:
-
-```json
-{
-  "x-kubernetes-list-type": "set"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `set`
 
 ### spec.mcpServers[]
 
@@ -427,16 +343,7 @@ Type: `object`. Required: **no**.
 
 ToolReference selects an entry in the administrator-managed Eclipse Che registry.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "providerID",
-    "tag"
-  ]
-}
-```
+- **Required child fields**: `providerID`, `tag`
 
 ### spec.tools[].providerID
 
@@ -444,13 +351,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.tools[].tag
 
@@ -458,11 +359,11 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Minimum length** (`minLength`): `1`
 
-```json
-{
-  "minLength": 1
-}
-```
+## Provenance
+
+> Generated. Do not edit by hand.
+
+Product release: `v1.6.2`; commit: `a13c82fbf51c27a2a55391c30833560a0fbf6b61`.
 

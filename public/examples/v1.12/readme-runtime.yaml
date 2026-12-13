@@ -1,0 +1,17 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeRuntime
+metadata:
+  name: readme-check
+spec:
+  completionStrategy: ProcessExit
+  workingDirectory: $(task.directory)
+  launch:
+    command: [git]
+    args:
+      - grep
+      - -q
+      - -F
+      - -e
+      - $(task.instructions)
+      - --
+      - README.md
