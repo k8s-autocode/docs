@@ -4,6 +4,7 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import yaml
@@ -36,48 +37,93 @@ def fields(schema, path='', required=True):
         yield from fields(schema['additionalProperties'], path + '{}', False)
 
 
-def examples(minor, kind):
-    result = []
+def examples(minor):
+    by_kind = {}
     for file in sorted((ROOT / 'public' / 'examples' / minor).glob('*.yaml')):
         for document in yaml.safe_load_all(file.read_text()):
-            if isinstance(document, dict) and document.get('kind') == kind:
-                result.append(file.name)
-                break
-    return result
+            if isinstance(document, dict) and document.get('kind'):
+                by_kind.setdefault(document['kind'], {})[file.name] = document
+    return by_kind
 
 
-def page(minor, provenance, record):
+def page(minor, provenance, record, matches):
     kind = record['kind']
-    lines = ['---', f'title: {json.dumps(kind)}', f'description: {json.dumps("Generated " + kind + " API contract for " + minor)}', '---', '',
-             f'# {kind}', '', '> Generated. Do not edit by hand.', '',
-             f'Product release: `{provenance["tag"]}`; commit: `{provenance["commit"]}`.', '',
-             f'Kubernetes API: `{record["apiVersion"]}`. Scope: **{record["scope"]}**. Served: **{str(record["served"]).lower()}**. Storage version: **{str(record["storage"]).lower()}**.', '',
-             'This reference describes the structural CRD contract. CEL rules are reproduced verbatim; offline JSON Schema checks do not execute CEL, admission defaulting, update immutability, cross-resource policy, or reconciliation. Validate those against a matching Kubernetes installation.', '',
-             'Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.', '',
-             '## YAML examples', '']
-    matches = examples(minor, kind)
-    lines.extend(f'- [{name}](/examples/{minor}/{name})' for name in matches)
-    if not matches:
-        raise ValueError(f'{minor}/{kind}: no complete public manifest example')
+    default_name = kind.removeprefix('Autocode').lower() + '.yaml'
+    # Prefer the no-model learning path only in releases that publish it.
+    candidates = ('readme-' + default_name, 'codex-' + default_name, default_name)
+    representative = next((name for name in candidates if name in matches), None)
+    if representative is None:
+        raise ValueError(f'{minor}/{kind}: no representative public manifest example')
+    manifest = (ROOT / 'public' / 'examples' / minor / representative).read_text().rstrip()
+    summary = ' '.join(record['schema'].get('description', kind).split())
+    lines = ['---', f'title: {json.dumps(kind)}', f'description: {json.dumps(summary)}', '---', '',
+             f'# {kind}', '', '## YAML examples', '',
+             f'[Download {representative}](/examples/{minor}/{representative}) · [Jump to fields](#fields)', '']
+    if (ROOT / 'content' / minor / 'guides' / 'examples.md').exists():
+        lines += [f'See [which resources to create together](/{minor}/guides/examples/) before applying this manifest.', '']
+    else:
+        lines += ['Prepare the referenced resources and any required credentials before applying this manifest.', '']
+    lines += ['```yaml', manifest, '```', '']
+    if len(matches) > 1:
+        lines += ['Other examples:', '']
+        lines.extend(f'- [{name}](/examples/{minor}/{name})' for name in matches if name != representative)
+    lines += ['', '## API contract', '',
+              f'Kubernetes API: `{record["apiVersion"]}`. Scope: **{record["scope"]}**. Served: **{str(record["served"]).lower()}**. Storage version: **{str(record["storage"]).lower()}**.', '',
+              'This reference describes the structural CRD contract. CEL rules are reproduced verbatim; offline JSON Schema checks do not execute CEL, admission defaulting, update immutability, cross-resource policy, or reconciliation. Validate those against a matching Kubernetes installation.', '',
+              'Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.', '']
     if record.get('metadataAnnotations'):
         lines += ['', '## Metadata annotations', '', 'Annotation identifiers exported from the release API constants. Authorization and reconciliation semantics are controller-side policy, not structural schema validation.', '']
         lines.extend(f'- `{name}`: `{value}`' for name, value in sorted(record['metadataAnnotations'].items()))
-    lines += ['', '## Fields', '', 'Required means required by the immediate parent when that parent is present. Defaults are server-side schema defaults, not client-side substitutions. Missing descriptions are explicitly identified rather than inferred.', '']
+    lines += ['', '## Fields', '', 'Required means required by the parent schema when that parent is present. Always include `apiVersion`, `kind` and `metadata` in your manifest. Defaults are applied by the server.', '']
+    for section in ('spec', 'status'):
+        children = record['schema']['properties'].get(section, {}).get('properties', {})
+        if children:
+            links = [f'[`{key}`](#{section}{key.lower()})' for key in sorted(children)]
+            lines += [f'**{section}**: ' + ', '.join(links), '']
+    labels = {
+            'default': 'Default', 'enum': 'Allowed values', 'required': 'Required child fields',
+            'minimum': 'Minimum', 'maximum': 'Maximum',
+            'minLength': 'Minimum length', 'maxLength': 'Maximum length',
+            'minItems': 'Minimum items', 'maxItems': 'Maximum items',
+            'minProperties': 'Minimum properties', 'maxProperties': 'Maximum properties',
+            'pattern': 'Pattern', 'format': 'Format',
+            'x-kubernetes-list-type': 'List behavior',
+            'x-kubernetes-list-map-keys': 'List map keys',
+            'x-kubernetes-validations': 'CEL validation rules',
+            'x-kubernetes-int-or-string': 'Accepts integer or string',
+            'additionalProperties': 'Additional properties',
+            'anyOf': 'Alternative schemas',
+    }
     for path, schema, required in fields(record['schema']):
         lines += [f'### {path or "Resource"}', '', f'Type: `{schema.get("type", "unspecified")}`. Required: **{"yes" if required else "no"}**.', '', schema.get('description', 'No description supplied by the release schema.'), '']
         constraints = {key: value for key, value in schema.items() if key not in {'type', 'description', 'properties', 'items', 'additionalProperties'}}
         if 'additionalProperties' in schema and not isinstance(schema['additionalProperties'], dict):
             constraints['additionalProperties'] = schema['additionalProperties']
-        if constraints:
-            lines += ['Constraints and schema annotations:', '', '```json', json.dumps(constraints, indent=2, sort_keys=True), '```', '']
+        for key, value in sorted(constraints.items()):
+            label = labels.get(key, key)
+            if key in ('enum', 'required', 'x-kubernetes-list-map-keys') and all(isinstance(item, str) for item in value):
+                lines += [f'- **{label}**: ' + ', '.join(f'`{item}`' for item in value), '']
+            elif isinstance(value, (dict, list)) or (isinstance(value, str) and '\n' in value):
+                lines += [f'**{label}** (`{key}`):', '', '```yaml',
+                          yaml.safe_dump({key: value}, default_flow_style=False, sort_keys=False, allow_unicode=True).rstrip(),
+                          '```', '']
+            else:
+                rendered = str(value).lower() if isinstance(value, bool) else 'null' if value is None else str(value)
+                lines += [f'- **{label}** (`{key}`): `{rendered}`', '']
+    lines += ['## Provenance', '', '> Generated. Do not edit by hand.', '',
+              f'Product release: `{provenance["tag"]}`; commit: `{provenance["commit"]}`.', '']
     return '\n'.join(lines) + '\n'
 
 
 def generate(check):
     expected = {}
+    previous = None
     for minor, provenance, record in records():
+        if minor != previous:
+            manifests = examples(minor)
+            previous = minor
         path = ROOT / 'content' / minor / 'api' / (record['kind'].lower() + '.md')
-        expected[path] = page(minor, provenance, record)
+        expected[path] = page(minor, provenance, record, manifests.get(record['kind'], {}))
     stale = []
     for path, content in expected.items():
         if not path.exists() or path.read_text() != content:
@@ -120,6 +166,22 @@ def structural(schema):
         'labels': {'type': 'object', 'additionalProperties': {'type': 'string'}},
         'annotations': {'type': 'object', 'additionalProperties': {'type': 'string'}}}, 'additionalProperties': False}
     return schema
+
+
+def validate_tutorials():
+    for path in (ROOT / 'content').glob('v*/getting-started/*.md'):
+        text = path.read_text()
+        minor = path.parents[1].name
+        for language, block in re.findall(r'^```(yaml|json)\n(.*?)^```$', text, re.M | re.S):
+            for doc in yaml.safe_load_all(block):
+                if not isinstance(doc, dict) or 'apiVersion' not in doc:
+                    continue
+                if language != 'yaml' or block.lstrip().startswith('{'):
+                    raise ValueError(f'{path.name}: use block YAML for Kubernetes examples')
+                files = re.findall(rf'\(/examples/{re.escape(minor)}/([\w.-]+\.yaml)\)', text)
+                if not any(doc == candidate for name in files for candidate in
+                           yaml.safe_load_all((ROOT / 'public' / 'examples' / minor / name).read_text())):
+                    raise ValueError(f'{minor}/{path.name}: manifest differs from linked examples')
 
 
 def validate():
@@ -165,6 +227,7 @@ def validate():
         raise ValueError('stale non-Autocode policies: ' + ', '.join(sorted(set(policies) - used)))
     if not count:
         raise ValueError('no Autocode examples validated')
+    validate_tutorials()
     print(f'Validated {count} manifests; {len(used)} explicitly classified non-Autocode documents. CEL/admission/reconciliation not executed.')
 
 

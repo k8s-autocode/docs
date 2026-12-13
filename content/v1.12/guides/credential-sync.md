@@ -11,18 +11,25 @@ Use the matching release controller image containing `/credential-sync`. Images 
 
 1. In `autocode-system`, provision a TLS serving Secret named `autocode-credential-broker-tls` (`tls.crt`, `tls.key`) whose certificate covers `autocode-credential-broker.autocode-system.svc`. Use your cluster certificate management process. Do not disable TLS verification.
 2. Pre-create an **empty, private** Secret `autocode-codex-auth` in that namespace. Do not attach DWO auto-mount or Autocode materialization labels. Do not mount this Secret in any Pod. Leave the data key absent for first login. Never put a real login in a manifest, command argument, terminal transcript or issue.
-3. Create a ConfigMap named `autocode-credential-broker` in the same namespace with `config.json` as below. Replace the example workspace namespace and ServiceAccount with an explicitly approved private identity. Do not use a general-purpose default account.
+3. Create the broker ConfigMap in the same namespace. The outer manifest is YAML. The broker reads the `config.json` file inside it as JSON. Replace the example workspace namespace and ServiceAccount with an explicitly approved private identity. Do not use a general-purpose default account.
 
-```json
-{
-  "keys": [{
-    "key": "codex",
-    "namespace": "autocode-system",
-    "secret": "autocode-codex-auth",
-    "dataKey": "auth.json",
-    "callers": [{"namespace": "my-private-workspaces", "serviceAccount": "codex-private"}]
-  }]
-}
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: autocode-credential-broker
+  namespace: autocode-system
+data:
+  config.json: |
+    {
+      "keys": [{
+        "key": "codex",
+        "namespace": "autocode-system",
+        "secret": "autocode-codex-auth",
+        "dataKey": "auth.json",
+        "callers": [{"namespace": "my-private-workspaces", "serviceAccount": "codex-private"}]
+      }]
+    }
 ```
 
 4. Obtain `k8s-autocode-credential-broker.yaml` and its matching checksum from the administrator-approved release distribution, inspect its image digest and namespace/RBAC/configuration, then apply that local release file after preparing steps 1–3. The source Kustomize overlay is an optional equivalent for authorized implementation contributors, not required public reading. The Service stays cluster-internal. The broker can create TokenReviews and get/update **only the named Secret**; it cannot list or create Secrets. For another key, provision a separate Secret and explicitly extend the namespaced Role and mapping. Restart the broker after changing its configuration or TLS material.

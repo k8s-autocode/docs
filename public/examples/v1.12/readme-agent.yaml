@@ -1,0 +1,6 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeAgent
+metadata:
+  name: readme-check
+spec:
+  runtimeRef: readme-check

@@ -1,7 +1,9 @@
 ---
-title: "Semantic MCP service (v0.6)"
-description: "Deploy and use the namespace-scoped semantic MCP service with separate client and bridge authority."
+title: "Submit Tasks from an MCP client"
+description: "Connect a Model Context Protocol client to one Autocode namespace and follow a Task."
 ---
+
+Use this service to let an external assistant submit or follow Autocode Tasks. To give a coding agent access to tools **inside** a Task instead, [configure its MCP servers](/v1.12/concepts/artifacts-and-mcp/#mcp-servers).
 
 `cmd/mcp` is an independent, thin Kubernetes client using the [official Go MCP
 SDK v1.8.0](https://github.com/modelcontextprotocol/go-sdk/tree/v1.8.0).

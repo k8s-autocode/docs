@@ -101,8 +101,8 @@ Stop if identity changes; GET and exec are not atomic. `pods/exec` permits arbit
 ```sh
 kubectl apply -n "$WORKSPACE_NAMESPACE" -f workspace.yaml
 kubectl get autocodeworkspace codex-playground -n "$WORKSPACE_NAMESPACE" -w
-kubectl patch autocodeworkspace codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"state":"Stopped"}}'
-kubectl patch autocodeworkspace codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"state":"Running"}}'
+kubectl patch autocodeworkspace codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {state: Stopped}'
+kubectl patch autocodeworkspace codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {state: Running}'
 ```
 
 Wait for Running before attachment and Stopped before storage maintenance. By default, empty/omitted instructions prepare the configured interactive shell without auto-launching Codex; authenticate privately there and invoke it yourself if approved. Nonempty instructions opt into managed launch/recovery; choose them at creation. For automatic startup without a prompt, use a compatible Runtime and [interactive Agent mode](/v1.11/concepts/persistent-workspaces/#switch-a-prepared-shell-to-an-interactive-agent). Restart preserves the Workspace's storage under the platform contract, not an arbitrary new Task's authentication. A Workspace is not a Task execution target and has no finite Task completion policy.

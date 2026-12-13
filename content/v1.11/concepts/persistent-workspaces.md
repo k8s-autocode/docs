@@ -116,10 +116,10 @@ This is a one-way change. Save work and detach. Review the current Runtime, its 
 
 ```sh
 : "${WORKSPACE_NAMESPACE:?Set the enrolled namespace}" "${WORKSPACE:?Set the prepared shell name}"
-kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"state":"Stopped"}}'
+kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {state: Stopped}'
 kubectl wait acw/"$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --for=jsonpath='{.status.phase}'=Stopped --timeout=180s || exit 1
-kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"launchMode":"Agent"}}' || exit 1
-kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p '{"spec":{"state":"Running"}}'
+kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {launchMode: Agent}' || exit 1
+kubectl patch acw "$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --type=merge -p 'spec: {state: Running}'
 kubectl wait acw/"$WORKSPACE" -n "$WORKSPACE_NAMESPACE" --for=condition=Ready --timeout=5m || exit 1
 autocodectl workspace attach "$WORKSPACE" -n "$WORKSPACE_NAMESPACE"
 ```
@@ -134,11 +134,11 @@ new Workspace for a different request. Start/stop is explicit:
 
 ```sh
 kubectl patch acw codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge \
-  -p '{"spec":{"state":"Stopped"}}'
+  -p 'spec: {state: Stopped}'
 kubectl wait acw/codex-playground -n "$WORKSPACE_NAMESPACE" \
   --for=jsonpath='{.status.phase}'=Stopped --timeout=180s
 kubectl patch acw codex-playground -n "$WORKSPACE_NAMESPACE" --type=merge \
-  -p '{"spec":{"state":"Running"}}'
+  -p 'spec: {state: Running}'
 ```
 
 Stop shuts down the managed session where possible and stops, but does not delete,

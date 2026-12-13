@@ -1,0 +1,10 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeWorkspace
+metadata:
+  name: readme-shell
+spec:
+  agentRef: readme-check
+  source:
+    repository: https://github.com/k8s-autocode/docs.git
+    revision: ec3417ff4801d40cdc73b9821001c33ab435dd71
+  state: Running

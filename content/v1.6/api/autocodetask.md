@@ -1,13 +1,42 @@
 ---
 title: "AutocodeTask"
-description: "Generated AutocodeTask API contract for v1.6"
+description: "AutocodeTask is one immutable coding request with bounded current-state status."
 ---
 
 # AutocodeTask
 
-> Generated. Do not edit by hand.
+## YAML examples
 
-Product release: `v1.6.2`; commit: `a13c82fbf51c27a2a55391c30833560a0fbf6b61`.
+[Download codex-task.yaml](/examples/v1.6/codex-task.yaml) · [Jump to fields](#fields)
+
+Prepare the referenced resources and any required credentials before applying this manifest.
+
+```yaml
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeTask
+metadata:
+  name: hello-codex
+spec:
+  agentRef: codex-coder
+  source:
+    repository: https://github.com/k8s-autocode/docs.git
+    revision: ec3417ff4801d40cdc73b9821001c33ab435dd71
+  instructions: Read README.md and report the repository purpose. Do not change files, commit, push or create a pull request.
+  timeout: 15m
+  startupTimeout: 10m
+  workspaceRetention: Always
+  completionPolicy:
+    changes: Optional
+    pullRequest: Optional
+    gitMode: Agent
+```
+
+Other examples:
+
+- [omp-task.yaml](/examples/v1.6/omp-task.yaml)
+- [task.yaml](/examples/v1.6/task.yaml)
+
+## API contract
 
 Kubernetes API: `autocode.k8s-autocode.dev/v1alpha1`. Scope: **Namespaced**. Served: **true**. Storage version: **true**.
 
@@ -15,11 +44,6 @@ This reference describes the structural CRD contract. CEL rules are reproduced v
 
 Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.
 
-## YAML examples
-
-- [codex-task.yaml](/examples/v1.6/codex-task.yaml)
-- [omp-task.yaml](/examples/v1.6/omp-task.yaml)
-- [task.yaml](/examples/v1.6/task.yaml)
 
 ## Metadata annotations
 
@@ -30,7 +54,11 @@ Annotation identifiers exported from the release API constants. Authorization an
 
 ## Fields
 
-Required means required by the immediate parent when that parent is present. Defaults are server-side schema defaults, not client-side substitutions. Missing descriptions are explicitly identified rather than inferred.
+Required means required by the parent schema when that parent is present. Always include `apiVersion`, `kind` and `metadata` in your manifest. Defaults are applied by the server.
+
+**spec**: [`agentRef`](#specagentref), [`completionPolicy`](#speccompletionpolicy), [`instructions`](#specinstructions), [`parameters`](#specparameters), [`priority`](#specpriority), [`retryPolicy`](#specretrypolicy), [`serviceAccount`](#specserviceaccount), [`source`](#specsource), [`startupTimeout`](#specstartuptimeout), [`timeout`](#spectimeout), [`ttlSecondsAfterFinished`](#specttlsecondsafterfinished), [`workspaceRetention`](#specworkspaceretention), [`workspaceTTLSeconds`](#specworkspacettlseconds)
+
+**status**: [`admittedAt`](#statusadmittedat), [`artifacts`](#statusartifacts), [`completionEvidence`](#statuscompletionevidence), [`completionPolicy`](#statuscompletionpolicy), [`completionStrategy`](#statuscompletionstrategy), [`conditions`](#statusconditions), [`deadlineAt`](#statusdeadlineat), [`finishedAt`](#statusfinishedat), [`lastFailureReason`](#statuslastfailurereason), [`observedGeneration`](#statusobservedgeneration), [`parameters`](#statusparameters), [`phase`](#statusphase), [`recovery`](#statusrecovery), [`result`](#statusresult), [`retryAt`](#statusretryat), [`retryCount`](#statusretrycount), [`runtimeActivity`](#statusruntimeactivity), [`session`](#statussession), [`startedAt`](#statusstartedat), [`startupDeadlineAt`](#statusstartupdeadlineat), [`workspace`](#statusworkspace)
 
 ### Resource
 
@@ -38,15 +66,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeTask is one immutable coding request with bounded current-state status.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "spec"
-  ]
-}
-```
+- **Required child fields**: `spec`
 
 ### apiVersion
 
@@ -79,22 +99,14 @@ Type: `object`. Required: **yes**.
 
 AutocodeTaskSpec is immutable. Cancel/complete via the documented metadata annotations.
 
-Constraints and schema annotations:
+- **Required child fields**: `agentRef`, `instructions`, `source`
 
-```json
-{
-  "required": [
-    "agentRef",
-    "instructions",
-    "source"
-  ],
-  "x-kubernetes-validations": [
-    {
-      "message": "task spec is immutable; create a new task",
-      "rule": "self == oldSelf"
-    }
-  ]
-}
+**CEL validation rules** (`x-kubernetes-validations`):
+
+```yaml
+x-kubernetes-validations:
+- message: task spec is immutable; create a new task
+  rule: self == oldSelf
 ```
 
 ### spec.agentRef
@@ -103,13 +115,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.completionPolicy
 
@@ -123,17 +129,9 @@ Type: `string`. Required: **no**.
 
 Changes defaults to Required; Optional explicitly permits a no-change result.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Required`
 
-```json
-{
-  "default": "Required",
-  "enum": [
-    "Required",
-    "Optional"
-  ]
-}
-```
+- **Allowed values**: `Required`, `Optional`
 
 ### spec.completionPolicy.gitMode
 
@@ -141,17 +139,9 @@ Type: `string`. Required: **no**.
 
 GitMode selects agent-managed Git or the operator-configured trusted helper.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Agent`
 
-```json
-{
-  "default": "Agent",
-  "enum": [
-    "Agent",
-    "Trusted"
-  ]
-}
-```
+- **Allowed values**: `Agent`, `Trusted`
 
 ### spec.completionPolicy.pullRequest
 
@@ -159,17 +149,9 @@ Type: `string`. Required: **no**.
 
 PullRequest requires canonical GitHub identity/head/base validation when Required.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Optional`
 
-```json
-{
-  "default": "Optional",
-  "enum": [
-    "Required",
-    "Optional"
-  ]
-}
-```
+- **Allowed values**: `Required`, `Optional`
 
 ### spec.instructions
 
@@ -177,13 +159,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.parameters
 
@@ -191,17 +167,12 @@ Type: `object`. Required: **no**.
 
 Parameters override Agent values and Runtime defaults for this request only.
 
-Constraints and schema annotations:
+**CEL validation rules** (`x-kubernetes-validations`):
 
-```json
-{
-  "x-kubernetes-validations": [
-    {
-      "message": "parameter names must match the Runtime parameter name pattern",
-      "rule": "self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_]*$'))"
-    }
-  ]
-}
+```yaml
+x-kubernetes-validations:
+- message: parameter names must match the Runtime parameter name pattern
+  rule: self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_]*$'))
 ```
 
 ### spec.parameters{}
@@ -216,13 +187,7 @@ Type: `integer`. Required: **no**.
 
 Higher priorities are admitted first; equal priorities use creation time then UID.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int32"
-}
-```
+- **Format** (`format`): `int32`
 
 ### spec.retryPolicy
 
@@ -230,15 +195,7 @@ Type: `object`. Required: **no**.
 
 RetryPolicy permits fresh attempts only before an agent launch has been committed.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "maxRetries"
-  ]
-}
-```
+- **Required child fields**: `maxRetries`
 
 ### spec.retryPolicy.backoffSeconds
 
@@ -246,16 +203,13 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Default** (`default`): `10`
 
-```json
-{
-  "default": 10,
-  "format": "int32",
-  "maximum": 3600,
-  "minimum": 1
-}
-```
+- **Format** (`format`): `int32`
+
+- **Maximum** (`maximum`): `3600`
+
+- **Minimum** (`minimum`): `1`
 
 ### spec.retryPolicy.maxRetries
 
@@ -263,15 +217,11 @@ Type: `integer`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Format** (`format`): `int32`
 
-```json
-{
-  "format": "int32",
-  "maximum": 10,
-  "minimum": 0
-}
-```
+- **Maximum** (`maximum`): `10`
+
+- **Minimum** (`minimum`): `0`
 
 ### spec.serviceAccount
 
@@ -287,27 +237,26 @@ Annotations are non-secret identity configuration. Keys use Kubernetes
 qualified names; at most 16 entries and 256 KiB of UTF-8 keys/values.
 The entry bound keeps byte-budget CEL validation within API-server cost limits.
 
-Constraints and schema annotations:
+**Default** (`default`):
 
-```json
-{
-  "default": {},
-  "maxProperties": 16,
-  "x-kubernetes-validations": [
-    {
-      "message": "annotation keys must be Kubernetes qualified names",
-      "rule": "self.all(k, k.size() <= 317 && k.matches('^([a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$') && (k.contains('/') ? k.split('/')[0].size() <= 253 && k.split('/')[1].size() <= 63 : k.size() <= 63))"
-    },
-    {
-      "message": "annotation values must not exceed 256 KiB",
-      "rule": "self.all(k, size(bytes(self[k])) <= 262144)"
-    },
-    {
-      "message": "annotation keys and values together must not exceed 256 KiB",
-      "rule": "self.map(k, size(bytes(k)) + size(bytes(self[k]))).sum() <= 262144"
-    }
-  ]
-}
+```yaml
+default: {}
+```
+
+- **Maximum properties** (`maxProperties`): `16`
+
+**CEL validation rules** (`x-kubernetes-validations`):
+
+```yaml
+x-kubernetes-validations:
+- message: annotation keys must be Kubernetes qualified names
+  rule: 'self.all(k, k.size() <= 317 && k.matches(''^([a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'')
+    && (k.contains(''/'') ? k.split(''/'')[0].size() <= 253 && k.split(''/'')[1].size()
+    <= 63 : k.size() <= 63))'
+- message: annotation values must not exceed 256 KiB
+  rule: self.all(k, size(bytes(self[k])) <= 262144)
+- message: annotation keys and values together must not exceed 256 KiB
+  rule: self.map(k, size(bytes(k)) + size(bytes(self[k]))).sum() <= 262144
 ```
 
 ### spec.serviceAccount.annotations{}
@@ -322,15 +271,11 @@ Type: `string`. Required: **no**.
 
 Name is a Kubernetes ServiceAccount name (a DNS subdomain).
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `253`
 
-```json
-{
-  "maxLength": 253,
-  "minLength": 1,
-  "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
-}
-```
+- **Minimum length** (`minLength`): `1`
+
+- **Pattern** (`pattern`): `^([a-z0-9]([-a-z0-9]*[a-z0-9])?)(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$`
 
 ### spec.source
 
@@ -338,16 +283,7 @@ Type: `object`. Required: **yes**.
 
 Source identifies the Git input cloned by DWO.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "repository",
-    "revision"
-  ]
-}
-```
+- **Required child fields**: `repository`, `revision`
 
 ### spec.source.baseBranch
 
@@ -355,13 +291,7 @@ Type: `string`. Required: **no**.
 
 BaseBranch names the explicit PR target. Required for PR-required/trusted Git completion.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 200
-}
-```
+- **Maximum length** (`maxLength`): `200`
 
 ### spec.source.repository
 
@@ -369,13 +299,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.source.revision
 
@@ -383,13 +307,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.startupTimeout
 
@@ -397,14 +315,9 @@ Type: `string`. Required: **no**.
 
 StartupTimeout bounds admitted workspace startup, independently of queue time.
 
-Constraints and schema annotations:
+- **Default** (`default`): `10m`
 
-```json
-{
-  "default": "10m",
-  "pattern": "^([0-9]+(h|m|s))+$"
-}
-```
+- **Pattern** (`pattern`): `^([0-9]+(h|m|s))+$`
 
 ### spec.timeout
 
@@ -412,13 +325,7 @@ Type: `string`. Required: **no**.
 
 Timeout is an execution deadline starting immediately before bootstrap/launch, not workspace startup.
 
-Constraints and schema annotations:
-
-```json
-{
-  "pattern": "^([0-9]+(h|m|s))+$"
-}
-```
+- **Pattern** (`pattern`): `^([0-9]+(h|m|s))+$`
 
 ### spec.ttlSecondsAfterFinished
 
@@ -426,15 +333,11 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Format** (`format`): `int64`
 
-```json
-{
-  "format": "int64",
-  "maximum": 315360000,
-  "minimum": 0
-}
-```
+- **Maximum** (`maximum`): `315360000`
+
+- **Minimum** (`minimum`): `0`
 
 ### spec.workspaceRetention
 
@@ -442,18 +345,9 @@ Type: `string`. Required: **no**.
 
 Always retains a stopped workspace; OnFailure retains Failed/Cancelled workspaces; Never deletes it.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Always`
 
-```json
-{
-  "default": "Always",
-  "enum": [
-    "Always",
-    "OnFailure",
-    "Never"
-  ]
-}
-```
+- **Allowed values**: `Always`, `OnFailure`, `Never`
 
 ### spec.workspaceTTLSeconds
 
@@ -461,15 +355,11 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Format** (`format`): `int64`
 
-```json
-{
-  "format": "int64",
-  "maximum": 315360000,
-  "minimum": 0
-}
-```
+- **Maximum** (`maximum`): `315360000`
+
+- **Minimum** (`minimum`): `0`
 
 ### status
 
@@ -483,13 +373,7 @@ Type: `string`. Required: **no**.
 
 Admission is persisted before provisioning, so restart does not lose concurrency reservations.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.artifacts
 
@@ -497,16 +381,9 @@ Type: `array`. Required: **no**.
 
 Artifacts record materialized artifact identities; Secret content and digests are never recorded.
 
-Constraints and schema annotations:
+- **List map keys**: `name`
 
-```json
-{
-  "x-kubernetes-list-map-keys": [
-    "name"
-  ],
-  "x-kubernetes-list-type": "map"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `map`
 
 ### status.artifacts[]
 
@@ -514,17 +391,7 @@ Type: `object`. Required: **no**.
 
 ArtifactStatus is the observed result of materializing one artifact entry.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "name",
-    "result",
-    "target"
-  ]
-}
-```
+- **Required child fields**: `name`, `result`, `target`
 
 ### status.artifacts[].digest
 
@@ -562,16 +429,7 @@ Type: `string`. Required: **no**.
 
 CompletionEvidence checkpoints declared completion before quiescing the agent.
 
-Constraints and schema annotations:
-
-```json
-{
-  "enum": [
-    "ManualAttestation",
-    "ProcessExit"
-  ]
-}
-```
+- **Allowed values**: `ManualAttestation`, `ProcessExit`
 
 ### status.completionPolicy
 
@@ -586,17 +444,9 @@ Type: `string`. Required: **no**.
 
 Changes defaults to Required; Optional explicitly permits a no-change result.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Required`
 
-```json
-{
-  "default": "Required",
-  "enum": [
-    "Required",
-    "Optional"
-  ]
-}
-```
+- **Allowed values**: `Required`, `Optional`
 
 ### status.completionPolicy.gitMode
 
@@ -604,17 +454,9 @@ Type: `string`. Required: **no**.
 
 GitMode selects agent-managed Git or the operator-configured trusted helper.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Agent`
 
-```json
-{
-  "default": "Agent",
-  "enum": [
-    "Agent",
-    "Trusted"
-  ]
-}
-```
+- **Allowed values**: `Agent`, `Trusted`
 
 ### status.completionPolicy.pullRequest
 
@@ -622,17 +464,9 @@ Type: `string`. Required: **no**.
 
 PullRequest requires canonical GitHub identity/head/base validation when Required.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Optional`
 
-```json
-{
-  "default": "Optional",
-  "enum": [
-    "Required",
-    "Optional"
-  ]
-}
-```
+- **Allowed values**: `Required`, `Optional`
 
 ### status.completionStrategy
 
@@ -646,16 +480,9 @@ Type: `array`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **List map keys**: `type`
 
-```json
-{
-  "x-kubernetes-list-map-keys": [
-    "type"
-  ],
-  "x-kubernetes-list-type": "map"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `map`
 
 ### status.conditions[]
 
@@ -663,19 +490,7 @@ Type: `object`. Required: **no**.
 
 Condition contains details for one aspect of the current state of this API Resource.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "lastTransitionTime",
-    "message",
-    "reason",
-    "status",
-    "type"
-  ]
-}
-```
+- **Required child fields**: `lastTransitionTime`, `message`, `reason`, `status`, `type`
 
 ### status.conditions[].lastTransitionTime
 
@@ -684,13 +499,7 @@ Type: `string`. Required: **yes**.
 lastTransitionTime is the last time the condition transitioned from one status to another.
 This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.conditions[].message
 
@@ -699,13 +508,7 @@ Type: `string`. Required: **yes**.
 message is a human readable message indicating details about the transition.
 This may be an empty string.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 32768
-}
-```
+- **Maximum length** (`maxLength`): `32768`
 
 ### status.conditions[].observedGeneration
 
@@ -715,14 +518,9 @@ observedGeneration represents the .metadata.generation that the condition was se
 For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 with respect to the current state of the instance.
 
-Constraints and schema annotations:
+- **Format** (`format`): `int64`
 
-```json
-{
-  "format": "int64",
-  "minimum": 0
-}
-```
+- **Minimum** (`minimum`): `0`
 
 ### status.conditions[].reason
 
@@ -734,15 +532,11 @@ and whether the values are considered a guaranteed API.
 The value should be a CamelCase string.
 This field may not be empty.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `1024`
 
-```json
-{
-  "maxLength": 1024,
-  "minLength": 1,
-  "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$"
-}
-```
+- **Minimum length** (`minLength`): `1`
+
+- **Pattern** (`pattern`): `^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$`
 
 ### status.conditions[].status
 
@@ -750,17 +544,7 @@ Type: `string`. Required: **yes**.
 
 status of the condition, one of True, False, Unknown.
 
-Constraints and schema annotations:
-
-```json
-{
-  "enum": [
-    "True",
-    "False",
-    "Unknown"
-  ]
-}
-```
+- **Allowed values**: `True`, `False`, `Unknown`
 
 ### status.conditions[].type
 
@@ -768,14 +552,9 @@ Type: `string`. Required: **yes**.
 
 type of condition in CamelCase or in foo.example.com/CamelCase.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `316`
 
-```json
-{
-  "maxLength": 316,
-  "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$"
-}
-```
+- **Pattern** (`pattern`): `^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$`
 
 ### status.deadlineAt
 
@@ -783,13 +562,7 @@ Type: `string`. Required: **no**.
 
 DeadlineAt, CompletionStrategy and Parameters snapshot resolved defaults before launch.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.finishedAt
 
@@ -797,13 +570,7 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.lastFailureReason
 
@@ -817,13 +584,7 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int64"
-}
-```
+- **Format** (`format`): `int64`
 
 ### status.parameters
 
@@ -843,20 +604,7 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "enum": [
-    "Pending",
-    "Starting",
-    "Running",
-    "Succeeded",
-    "Failed",
-    "Cancelled"
-  ]
-}
-```
+- **Allowed values**: `Pending`, `Starting`, `Running`, `Succeeded`, `Failed`, `Cancelled`
 
 ### status.recovery
 
@@ -864,19 +612,7 @@ Type: `object`. Required: **no**.
 
 RecoveryStatus snapshots the declaration before launch; changing a Runtime cannot alter a live task.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "check",
-    "directory",
-    "identity",
-    "maxAttempts",
-    "resume"
-  ]
-}
-```
+- **Required child fields**: `check`, `directory`, `identity`, `maxAttempts`, `resume`
 
 ### status.recovery.attempts
 
@@ -884,13 +620,7 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int32"
-}
-```
+- **Format** (`format`): `int32`
 
 ### status.recovery.check
 
@@ -898,15 +628,7 @@ Type: `object`. Required: **yes**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### status.recovery.check.args
 
@@ -926,13 +648,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### status.recovery.check.command[]
 
@@ -964,15 +680,7 @@ Type: `object`. Required: **yes**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### status.recovery.identity.args
 
@@ -992,13 +700,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### status.recovery.identity.command[]
 
@@ -1018,13 +720,7 @@ Type: `integer`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int32"
-}
-```
+- **Format** (`format`): `int32`
 
 ### status.recovery.podUID
 
@@ -1038,15 +734,7 @@ Type: `object`. Required: **yes**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### status.recovery.resume.args
 
@@ -1066,13 +754,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### status.recovery.resume.command[]
 
@@ -1130,13 +812,7 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int64"
-}
-```
+- **Format** (`format`): `int64`
 
 ### status.result.pullRequestState
 
@@ -1156,13 +832,7 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.retryCount
 
@@ -1170,13 +840,7 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int32"
-}
-```
+- **Format** (`format`): `int32`
 
 ### status.runtimeActivity
 
@@ -1184,22 +848,7 @@ Type: `object`. Required: **no**.
 
 RuntimeActivityStatus is a bounded, secret-free current observation, never an event history.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "eventID",
-    "kind",
-    "nativeSessionID",
-    "observedAt",
-    "sequence",
-    "sessionID",
-    "summary",
-    "version"
-  ]
-}
-```
+- **Required child fields**: `eventID`, `kind`, `nativeSessionID`, `observedAt`, `sequence`, `sessionID`, `summary`, `version`
 
 ### status.runtimeActivity.eventID
 
@@ -1207,13 +856,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 145
-}
-```
+- **Maximum length** (`maxLength`): `145`
 
 ### status.runtimeActivity.kind
 
@@ -1221,20 +864,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "enum": [
-    "Activity",
-    "Tool",
-    "WaitingForInput",
-    "Retry",
-    "Compaction",
-    "Completed"
-  ]
-}
-```
+- **Allowed values**: `Activity`, `Tool`, `WaitingForInput`, `Retry`, `Compaction`, `Completed`
 
 ### status.runtimeActivity.nativeSessionID
 
@@ -1242,13 +872,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 128
-}
-```
+- **Maximum length** (`maxLength`): `128`
 
 ### status.runtimeActivity.observedAt
 
@@ -1256,13 +880,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.runtimeActivity.sequence
 
@@ -1270,15 +888,11 @@ Type: `integer`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Format** (`format`): `int64`
 
-```json
-{
-  "format": "int64",
-  "maximum": 9007199254740991,
-  "minimum": 1
-}
-```
+- **Maximum** (`maximum`): `9007199254740991`
+
+- **Minimum** (`minimum`): `1`
 
 ### status.runtimeActivity.sessionID
 
@@ -1286,13 +900,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 128
-}
-```
+- **Maximum length** (`maxLength`): `128`
 
 ### status.runtimeActivity.summary
 
@@ -1300,13 +908,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 64
-}
-```
+- **Maximum length** (`maxLength`): `64`
 
 ### status.runtimeActivity.version
 
@@ -1314,14 +916,11 @@ Type: `integer`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+**Allowed values** (`enum`):
 
-```json
-{
-  "enum": [
-    1
-  ]
-}
+```yaml
+enum:
+- 1
 ```
 
 ### status.session
@@ -1337,13 +936,7 @@ Type: `string`. Required: **no**.
 EventSessionID is the public launch generation, rotated on native resume.
 Credentials and replay fences live exclusively in controller-owned Secrets.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxLength": 128
-}
-```
+- **Maximum length** (`maxLength`): `128`
 
 ### status.session.exitCode
 
@@ -1351,13 +944,7 @@ Type: `integer`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "int32"
-}
-```
+- **Format** (`format`): `int32`
 
 ### status.session.launchCommitted
 
@@ -1383,13 +970,7 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.startupDeadlineAt
 
@@ -1397,13 +978,7 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "format": "date-time"
-}
-```
+- **Format** (`format`): `date-time`
 
 ### status.workspace
 
@@ -1423,16 +998,7 @@ Type: `string`. Required: **no**.
 
 EnvironmentSource records the environment chosen for this workspace.
 
-Constraints and schema annotations:
-
-```json
-{
-  "enum": [
-    "RepositoryDevfile",
-    "PlatformDefault"
-  ]
-}
-```
+- **Allowed values**: `RepositoryDevfile`, `PlatformDefault`
 
 ### status.workspace.id
 
@@ -1463,4 +1029,10 @@ No description supplied by the release schema.
 Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
+
+## Provenance
+
+> Generated. Do not edit by hand.
+
+Product release: `v1.6.2`; commit: `a13c82fbf51c27a2a55391c30833560a0fbf6b61`.
 

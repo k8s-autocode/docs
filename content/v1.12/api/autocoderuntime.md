@@ -1,13 +1,44 @@
 ---
 title: "AutocodeRuntime"
-description: "Generated AutocodeRuntime API contract for v1.12"
+description: "AutocodeRuntime describes a CLI without a controller-side agent-specific driver."
 ---
 
 # AutocodeRuntime
 
-> Generated. Do not edit by hand.
+## YAML examples
 
-Product release: `v1.12.0`; commit: `348c649851c2daddeed1f0b3484e7d493c072152`.
+[Download readme-runtime.yaml](/examples/v1.12/readme-runtime.yaml) · [Jump to fields](#fields)
+
+See [which resources to create together](/v1.12/guides/examples/) before applying this manifest.
+
+```yaml
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeRuntime
+metadata:
+  name: readme-check
+spec:
+  completionStrategy: ProcessExit
+  workingDirectory: $(task.directory)
+  launch:
+    command: [git]
+    args:
+      - grep
+      - -q
+      - -F
+      - -e
+      - $(task.instructions)
+      - --
+      - README.md
+```
+
+Other examples:
+
+- [claude-runtime.yaml](/examples/v1.12/claude-runtime.yaml)
+- [codex-runtime.yaml](/examples/v1.12/codex-runtime.yaml)
+- [omp-runtime.yaml](/examples/v1.12/omp-runtime.yaml)
+- [runtime.yaml](/examples/v1.12/runtime.yaml)
+
+## API contract
 
 Kubernetes API: `autocode.k8s-autocode.dev/v1alpha1`. Scope: **Namespaced**. Served: **true**. Storage version: **true**.
 
@@ -15,16 +46,12 @@ This reference describes the structural CRD contract. CEL rules are reproduced v
 
 Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.
 
-## YAML examples
-
-- [claude-runtime.yaml](/examples/v1.12/claude-runtime.yaml)
-- [codex-runtime.yaml](/examples/v1.12/codex-runtime.yaml)
-- [omp-runtime.yaml](/examples/v1.12/omp-runtime.yaml)
-- [runtime.yaml](/examples/v1.12/runtime.yaml)
 
 ## Fields
 
-Required means required by the immediate parent when that parent is present. Defaults are server-side schema defaults, not client-side substitutions. Missing descriptions are explicitly identified rather than inferred.
+Required means required by the parent schema when that parent is present. Always include `apiVersion`, `kind` and `metadata` in your manifest. Defaults are applied by the server.
+
+**spec**: [`bootstrap`](#specbootstrap), [`completionStrategy`](#speccompletionstrategy), [`credentialSync`](#speccredentialsync), [`env`](#specenv), [`files`](#specfiles), [`launch`](#speclaunch), [`parameters`](#specparameters), [`recovery`](#specrecovery), [`requiredBinaries`](#specrequiredbinaries), [`runtimeEvents`](#specruntimeevents), [`terminalStrategy`](#specterminalstrategy), [`tool`](#spectool), [`transcriptAdapter`](#spectranscriptadapter), [`workingDirectory`](#specworkingdirectory)
 
 ### Resource
 
@@ -32,15 +59,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeRuntime describes a CLI without a controller-side agent-specific driver.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "spec"
-  ]
-}
-```
+- **Required child fields**: `spec`
 
 ### apiVersion
 
@@ -73,15 +92,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeRuntimeSpec defines binary provisioning and invocation, not per-task instructions.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "launch"
-  ]
-}
-```
+- **Required child fields**: `launch`
 
 ### spec.bootstrap
 
@@ -96,15 +107,7 @@ Type: `object`. Required: **no**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### spec.bootstrap[].args
 
@@ -124,13 +127,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### spec.bootstrap[].command[]
 
@@ -144,17 +141,9 @@ Type: `string`. Required: **no**.
 
 ProcessExit reports process success only. Manual requires an authorized completion annotation.
 
-Constraints and schema annotations:
+- **Default** (`default`): `ProcessExit`
 
-```json
-{
-  "default": "ProcessExit",
-  "enum": [
-    "ProcessExit",
-    "Manual"
-  ]
-}
-```
+- **Allowed values**: `ProcessExit`, `Manual`
 
 ### spec.credentialSync
 
@@ -163,13 +152,7 @@ Type: `array`. Required: **no**.
 CredentialSync synchronizes only explicitly named credential files. Credential
 contents are never rendered into Runtime parameters or resource status.
 
-Constraints and schema annotations:
-
-```json
-{
-  "maxItems": 32
-}
-```
+- **Maximum items** (`maxItems`): `32`
 
 ### spec.credentialSync[]
 
@@ -178,16 +161,7 @@ Type: `object`. Required: **no**.
 CredentialSync configures one opaque credential file synchronized by the broker.
 Remote Secret names, data keys and broker endpoints are administrator configuration.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "config",
-    "type"
-  ]
-}
-```
+- **Required child fields**: `config`, `type`
 
 ### spec.credentialSync[].config
 
@@ -195,16 +169,7 @@ Type: `object`. Required: **yes**.
 
 CredentialSyncFileConfig names a logical broker key and its native local file.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "key",
-    "path"
-  ]
-}
-```
+- **Required child fields**: `key`, `path`
 
 ### spec.credentialSync[].config.direction
 
@@ -212,16 +177,9 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Bidirectional`
 
-```json
-{
-  "default": "Bidirectional",
-  "enum": [
-    "Bidirectional"
-  ]
-}
-```
+- **Allowed values**: `Bidirectional`
 
 ### spec.credentialSync[].config.key
 
@@ -229,14 +187,9 @@ Type: `string`. Required: **yes**.
 
 Key is an allowlisted logical broker key, never a Kubernetes Secret name.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `63`
 
-```json
-{
-  "maxLength": 63,
-  "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-}
-```
+- **Pattern** (`pattern`): `^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`
 
 ### spec.credentialSync[].config.mode
 
@@ -244,16 +197,9 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Default** (`default`): `0600`
 
-```json
-{
-  "default": "0600",
-  "enum": [
-    "0600"
-  ]
-}
-```
+- **Allowed values**: `0600`
 
 ### spec.credentialSync[].config.path
 
@@ -263,20 +209,18 @@ Path is a literal, clean absolute file path under /home/user, outside reserved
 controller state. Project paths are forbidden to prevent Git result publication.
 Basenames beginning .autocode- are reserved for credential adapter state.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `1024`
 
-```json
-{
-  "maxLength": 1024,
-  "minLength": 1,
-  "pattern": "^/home/user/.+$",
-  "x-kubernetes-validations": [
-    {
-      "message": "credential file basename uses reserved .autocode- prefix",
-      "rule": "!self.matches('(^|/)[.]autocode-[^/]*$')"
-    }
-  ]
-}
+- **Minimum length** (`minLength`): `1`
+
+- **Pattern** (`pattern`): `^/home/user/.+$`
+
+**CEL validation rules** (`x-kubernetes-validations`):
+
+```yaml
+x-kubernetes-validations:
+- message: credential file basename uses reserved .autocode- prefix
+  rule: '!self.matches(''(^|/)[.]autocode-[^/]*$'')'
 ```
 
 ### spec.credentialSync[].type
@@ -285,15 +229,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "enum": [
-    "file"
-  ]
-}
-```
+- **Allowed values**: `file`
 
 ### spec.env
 
@@ -314,16 +250,9 @@ Type: `array`. Required: **no**.
 
 Files are rendered and written after bootstrap, before the agent launches.
 
-Constraints and schema annotations:
+- **List map keys**: `name`
 
-```json
-{
-  "x-kubernetes-list-map-keys": [
-    "name"
-  ],
-  "x-kubernetes-list-type": "map"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `map`
 
 ### spec.files[]
 
@@ -332,17 +261,7 @@ Type: `object`. Required: **no**.
 GeneratedFile is agent-native configuration rendered and written before launch.
 Content must not contain secret material; reference Che-mounted Secret environment variables or files instead.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "content",
-    "name",
-    "path"
-  ]
-}
-```
+- **Required child fields**: `content`, `name`, `path`
 
 ### spec.files[].content
 
@@ -357,17 +276,9 @@ Type: `string`. Required: **no**.
 Engine selects Placeholder (one-pass $(...) substitution, as in argv) or GoTemplate (Go
 text/template over task, parameter, file and MCP data, for iteration such as MCP server lists).
 
-Constraints and schema annotations:
+- **Default** (`default`): `Placeholder`
 
-```json
-{
-  "default": "Placeholder",
-  "enum": [
-    "Placeholder",
-    "GoTemplate"
-  ]
-}
-```
+- **Allowed values**: `Placeholder`, `GoTemplate`
 
 ### spec.files[].location
 
@@ -375,17 +286,9 @@ Type: `string`. Required: **no**.
 
 Location selects the persistent base directory: Task (task-scoped state under the workspace home) or Home.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Task`
 
-```json
-{
-  "default": "Task",
-  "enum": [
-    "Task",
-    "Home"
-  ]
-}
-```
+- **Allowed values**: `Task`, `Home`
 
 ### spec.files[].mode
 
@@ -393,14 +296,9 @@ Type: `string`. Required: **no**.
 
 Mode is the octal file permission.
 
-Constraints and schema annotations:
+- **Default** (`default`): `0600`
 
-```json
-{
-  "default": "0600",
-  "pattern": "^0[0-7]{3}$"
-}
-```
+- **Pattern** (`pattern`): `^0[0-7]{3}$`
 
 ### spec.files[].name
 
@@ -408,14 +306,9 @@ Type: `string`. Required: **yes**.
 
 Name identifies the file in $(files.NAME), which expands to its absolute path.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `63`
 
-```json
-{
-  "maxLength": 63,
-  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
-}
-```
+- **Pattern** (`pattern`): `^[a-zA-Z][a-zA-Z0-9_-]*$`
 
 ### spec.files[].path
 
@@ -423,14 +316,9 @@ Type: `string`. Required: **yes**.
 
 Path is relative to Location and supports $(...) substitutions; it cannot escape Location.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `1024`
 
-```json
-{
-  "maxLength": 1024,
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.launch
 
@@ -438,15 +326,7 @@ Type: `object`. Required: **yes**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### spec.launch.args
 
@@ -466,13 +346,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### spec.launch.command[]
 
@@ -486,16 +360,9 @@ Type: `array`. Required: **no**.
 
 Parameters declares typed settings resolved from Runtime default, Agent value, then Task override.
 
-Constraints and schema annotations:
+- **List map keys**: `name`
 
-```json
-{
-  "x-kubernetes-list-map-keys": [
-    "name"
-  ],
-  "x-kubernetes-list-type": "map"
-}
-```
+- **List behavior** (`x-kubernetes-list-type`): `map`
 
 ### spec.parameters[]
 
@@ -503,15 +370,7 @@ Type: `object`. Required: **no**.
 
 ParameterSpec declares one typed, non-secret Runtime setting referenced as $(params.NAME).
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "name"
-  ]
-}
-```
+- **Required child fields**: `name`
 
 ### spec.parameters[].default
 
@@ -543,14 +402,9 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Maximum length** (`maxLength`): `63`
 
-```json
-{
-  "maxLength": 63,
-  "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
-}
-```
+- **Pattern** (`pattern`): `^[a-zA-Z][a-zA-Z0-9_]*$`
 
 ### spec.parameters[].required
 
@@ -565,18 +419,9 @@ Type: `string`. Required: **no**.
 
 Type validates supplied values. $(params.NAME|json) renders Integer and Boolean values as native JSON literals.
 
-Constraints and schema annotations:
+- **Default** (`default`): `String`
 
-```json
-{
-  "default": "String",
-  "enum": [
-    "String",
-    "Integer",
-    "Boolean"
-  ]
-}
-```
+- **Allowed values**: `String`, `Integer`, `Boolean`
 
 ### spec.recovery
 
@@ -585,18 +430,7 @@ Type: `object`. Required: **no**.
 Recovery resumes only an explicitly named native session after a confirmed pod replacement.
 It never replays the original task instructions.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "check",
-    "identity",
-    "maxAttempts",
-    "resume"
-  ]
-}
-```
+- **Required child fields**: `check`, `identity`, `maxAttempts`, `resume`
 
 ### spec.recovery.check
 
@@ -604,15 +438,7 @@ Type: `object`. Required: **yes**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### spec.recovery.check.args
 
@@ -632,13 +458,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### spec.recovery.check.command[]
 
@@ -652,15 +472,7 @@ Type: `object`. Required: **yes**.
 
 Identity prints exactly one task-owned native session ID/path after launch.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### spec.recovery.identity.args
 
@@ -680,13 +492,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### spec.recovery.identity.command[]
 
@@ -700,15 +506,11 @@ Type: `integer`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Format** (`format`): `int32`
 
-```json
-{
-  "format": "int32",
-  "maximum": 10,
-  "minimum": 1
-}
-```
+- **Maximum** (`maximum`): `10`
+
+- **Minimum** (`minimum`): `1`
 
 ### spec.recovery.resume
 
@@ -716,15 +518,7 @@ Type: `object`. Required: **yes**.
 
 ExecCommand is a literal argv; documented $(...) substitutions are expanded once.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "command"
-  ]
-}
-```
+- **Required child fields**: `command`
 
 ### spec.recovery.resume.args
 
@@ -744,13 +538,7 @@ Type: `array`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minItems": 1
-}
-```
+- **Minimum items** (`minItems`): `1`
 
 ### spec.recovery.resume.command[]
 
@@ -776,15 +564,7 @@ Type: `object`. Required: **no**.
 
 RuntimeEvents opts into task-launch-scoped advisory telemetry, not completion.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "version"
-  ]
-}
-```
+- **Required child fields**: `version`
 
 ### spec.runtimeEvents.version
 
@@ -792,14 +572,11 @@ Type: `integer`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+**Allowed values** (`enum`):
 
-```json
-{
-  "enum": [
-    1
-  ]
-}
+```yaml
+enum:
+- 1
 ```
 
 ### spec.terminalStrategy
@@ -808,16 +585,9 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
+- **Default** (`default`): `Tmux`
 
-```json
-{
-  "default": "Tmux",
-  "enum": [
-    "Tmux"
-  ]
-}
-```
+- **Allowed values**: `Tmux`
 
 ### spec.tool
 
@@ -826,16 +596,7 @@ Type: `object`. Required: **no**.
 Tool optionally selects the Runtime's executable from the Che AI Tool Registry. Runtimes whose CLI
 is not a registry entry provision it with pinned Bootstrap commands instead.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "providerID",
-    "tag"
-  ]
-}
-```
+- **Required child fields**: `providerID`, `tag`
 
 ### spec.tool.providerID
 
@@ -843,13 +604,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.tool.tag
 
@@ -857,13 +612,7 @@ Type: `string`. Required: **yes**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "minLength": 1
-}
-```
+- **Minimum length** (`minLength`): `1`
 
 ### spec.transcriptAdapter
 
@@ -877,4 +626,10 @@ append capability. Owner consent and administrator configuration are also requir
 Type: `string`. Required: **no**.
 
 WorkingDirectory defaults to the cloned project's root; supports $(...) substitutions.
+
+## Provenance
+
+> Generated. Do not edit by hand.
+
+Product release: `v1.12.0`; commit: `348c649851c2daddeed1f0b3484e7d493c072152`.
 

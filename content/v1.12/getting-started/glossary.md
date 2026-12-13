@@ -1,7 +1,24 @@
 ---
 title: "Glossary"
-description: "Understand the terms used throughout Autocode procedures."
+description: "Look up the names you see in a request, a terminal session or a cluster."
 ---
+
+## Your first run
+
+| Term | Meaning |
+| --- | --- |
+| [Task](/v1.12/getting-started/developer/) | One request to run a tool against a specific Git revision. It has a deadline and a result. |
+| [Workspace](/v1.12/getting-started/first-workspace/) | A development environment you can stop and restart. You own its checkout. |
+| [Agent](/v1.12/api/autocodeagent/) | A named tool configuration you can reuse, not a running process. |
+| [Runtime](/v1.12/api/autocoderuntime/) | How to start the tool, pass instructions and recognize completion. |
+| [Environment](/v1.12/api/autocodeenvironment/) | Optional tools, setup, files and editor resources shared by Agents. |
+| Enrolled namespace | A Kubernetes namespace the administrator has prepared for Autocode. Access still depends on permissions. |
+| [autocodectl](/v1.12/guides/install-cli/) | The local command-line client. It uses your existing Kubernetes identity. |
+| tmux | The terminal program that keeps the remote shell or agent alive when you disconnect. |
+| [Manual completion](/v1.12/operations/task-cli/#request-completion-or-cancel) | A person requests completion while the Task is running. Autocode still checks the result policy. |
+| Process exit | The tool finishing successfully triggers result checks instead of waiting for a person. |
+
+## Platform and operations
 
 | Term | Meaning |
 | --- | --- |

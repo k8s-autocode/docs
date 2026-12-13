@@ -1,13 +1,33 @@
 ---
 title: "AutocodeAgent"
-description: "Generated AutocodeAgent API contract for v1.7"
+description: "AutocodeAgent binds one Runtime to reusable execution defaults."
 ---
 
 # AutocodeAgent
 
-> Generated. Do not edit by hand.
+## YAML examples
 
-Product release: `v1.7.1`; commit: `bdb64ea310186425bd2251686fed561f92cdcbc3`.
+[Download codex-agent.yaml](/examples/v1.7/codex-agent.yaml) · [Jump to fields](#fields)
+
+Prepare the referenced resources and any required credentials before applying this manifest.
+
+```yaml
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeAgent
+metadata:
+  name: codex-coder
+spec:
+  runtimeRef: codex
+  environmentRef: coding-tools
+  defaultTimeout: 15m
+```
+
+Other examples:
+
+- [agent.yaml](/examples/v1.7/agent.yaml)
+- [omp-agent.yaml](/examples/v1.7/omp-agent.yaml)
+
+## API contract
 
 Kubernetes API: `autocode.k8s-autocode.dev/v1alpha1`. Scope: **Namespaced**. Served: **true**. Storage version: **true**.
 
@@ -15,15 +35,12 @@ This reference describes the structural CRD contract. CEL rules are reproduced v
 
 Non-Autocode YAML documents are explicitly classified with reasons in `scripts/reference/non-autocode.json`. External prerequisite documents are not claimed to pass Autocode schema validation.
 
-## YAML examples
-
-- [agent.yaml](/examples/v1.7/agent.yaml)
-- [codex-agent.yaml](/examples/v1.7/codex-agent.yaml)
-- [omp-agent.yaml](/examples/v1.7/omp-agent.yaml)
 
 ## Fields
 
-Required means required by the immediate parent when that parent is present. Defaults are server-side schema defaults, not client-side substitutions. Missing descriptions are explicitly identified rather than inferred.
+Required means required by the parent schema when that parent is present. Always include `apiVersion`, `kind` and `metadata` in your manifest. Defaults are applied by the server.
+
+**spec**: [`defaultTimeout`](#specdefaulttimeout), [`environmentRef`](#specenvironmentref), [`instructionsPrefix`](#specinstructionsprefix), [`parameters`](#specparameters), [`runtimeRef`](#specruntimeref)
 
 ### Resource
 
@@ -31,15 +48,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeAgent binds one Runtime to reusable execution defaults.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "spec"
-  ]
-}
-```
+- **Required child fields**: `spec`
 
 ### apiVersion
 
@@ -72,15 +81,7 @@ Type: `object`. Required: **yes**.
 
 AutocodeAgentSpec supplies reusable execution defaults independent of namespace users.
 
-Constraints and schema annotations:
-
-```json
-{
-  "required": [
-    "runtimeRef"
-  ]
-}
-```
+- **Required child fields**: `runtimeRef`
 
 ### spec.defaultTimeout
 
@@ -88,13 +89,7 @@ Type: `string`. Required: **no**.
 
 No description supplied by the release schema.
 
-Constraints and schema annotations:
-
-```json
-{
-  "pattern": "^([0-9]+(h|m|s))+$"
-}
-```
+- **Pattern** (`pattern`): `^([0-9]+(h|m|s))+$`
 
 ### spec.environmentRef
 
@@ -114,17 +109,12 @@ Type: `object`. Required: **no**.
 
 Parameters override Runtime parameter defaults. Values are non-secret and recorded in Task status.
 
-Constraints and schema annotations:
+**CEL validation rules** (`x-kubernetes-validations`):
 
-```json
-{
-  "x-kubernetes-validations": [
-    {
-      "message": "parameter names must match the Runtime parameter name pattern",
-      "rule": "self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_]*$'))"
-    }
-  ]
-}
+```yaml
+x-kubernetes-validations:
+- message: parameter names must match the Runtime parameter name pattern
+  rule: self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_]*$'))
 ```
 
 ### spec.parameters{}
@@ -139,11 +129,11 @@ Type: `string`. Required: **yes**.
 
 RuntimeRef references a Runtime in the same namespace.
 
-Constraints and schema annotations:
+- **Minimum length** (`minLength`): `1`
 
-```json
-{
-  "minLength": 1
-}
-```
+## Provenance
+
+> Generated. Do not edit by hand.
+
+Product release: `v1.7.1`; commit: `bdb64ea310186425bd2251686fed561f92cdcbc3`.
 

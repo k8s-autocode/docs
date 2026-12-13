@@ -9,12 +9,12 @@ import {
 	DocsDescription,
 	DocsBody,
 } from "fumadocs-ui/layouts/docs/page";
-import { readPages, current, groups } from "@/lib/content.mjs";
+import { readPages, current } from "@/lib/content.mjs";
 import { CodeBlock } from "@/components/code-block";
 type Params = { version: string; group: string; slug: string };
 function get(p: Params) {
-	return readPages().find(
-		(x) => x.version === p.version && x.group === p.group && x.slug === p.slug,
+	return readPages([p.version]).find(
+		(x) => x.group === p.group && x.slug === p.slug,
 	);
 }
 export function generateStaticParams() {
@@ -59,24 +59,20 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 		if (!match) return [];
 		const title = match[2].replace(/[`*]/g, "");
 		const url = "#" + slugger.slug(title);
+		// Nested API fields have their own index. Don't bury the sections
+		// below hundreds of wrapped property paths in the page outline.
+		if (page.group === "api" && title.split(".").length > 2) return [];
 		return match[1].length > 1 ? [{ title, url, depth: match[1].length }] : [];
 	});
 	return (
-		<DocsPage toc={toc}>
+		<DocsPage toc={toc} breadcrumb={{ enabled: false }}>
 			<nav className="breadcrumbs" aria-label="Breadcrumb">
 				<a href={"/" + page.version + "/"}>{page.version}</a>
 				<span aria-hidden="true"> / </span>
-				<span>{groups[page.group as keyof typeof groups]}</span>
+				<span>{page.section}</span>
 			</nav>
 			<DocsTitle>{page.title}</DocsTitle>
 			<DocsDescription>{page.description}</DocsDescription>
-			<div className="page-tools">
-				<span>
-					{page.version}
-					{page.version !== current ? " · Archived release" : ""}
-				</span>
-				<a href={page.url + "index.md"}>View Markdown ↗</a>
-			</div>
 			<DocsBody>
 				{page.version !== current && (
 					<p className="version-note">
@@ -94,6 +90,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 					{body}
 				</Markdown>
 			</DocsBody>
+			<div className="page-tools">
+				<a href="./index.md">View Markdown</a>
+			</div>
 		</DocsPage>
 	);
 }

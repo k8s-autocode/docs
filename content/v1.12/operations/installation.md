@@ -1,60 +1,90 @@
 ---
-title: "Installation and administrator preparation"
-description: "Prepare an existing platform, install matching release artifacts and enroll namespaces with explicit access boundaries."
+title: "Install Autocode directly"
+description: "Install reviewed release manifests with admission policy enabled before controllers start."
 ---
 
 ## Ownership and prerequisites
 
-Autocode does not install Eclipse Che, OpenShift Dev Spaces, DevWorkspace Operator, identity, routing, TLS, storage or the shared AI Tool Registry. Prepare these through the platform's supported procedures first. Use the [administrator quickstart](/v1.12/getting-started/administrator/) for the curated release installation path; read this page before enabling user work.
+Use this procedure for a new direct installation, after completing the [administrator prerequisites](/v1.12/getting-started/administrator/#platform-and-authority). For an existing installation, use [upgrades and rollback](/v1.12/operations/upgrades/). For OLM, use [operator installation](/v1.12/operations/operator-installation/) instead; do not combine ownership models.
 
-Inventory one ready CheCluster, one labeled shared registry ConfigMap and the installed editor definitions in the platform namespace. Select the real editor key explicitly: historical Dev Spaces used che-code.yaml, upstream Che used che-code-latest.yaml. A missing key is an error, not permission to invent an editor. The dashboard URL is required; plugin registry URL may be empty. Workload discovery is cluster-wide and leader Leases remain in the installation namespace.
+The commands below run in the directory containing the **reviewed v1.12.0 release assets**, not a source checkout. Obtain these files and their matching `SHA256SUMS` through your authorized release distribution:
 
-Set your existing platform namespace, then inspect metadata without sharing full objects:
+- `k8s-autocode.yaml`: core CRDs, RBAC, admission policy and both controller Deployments.
+- `k8s-autocode-operator-enrollment-policy.yaml`: the complete standalone admission set, also usable before direct installation.
+- `k8s-autocode-operator-platform-rbac.yaml`: separately configurable platform-reader and installation-local roles.
+
+Public artifact availability is still a distribution gate. Do not invent a release URL or image tag. Source access is not a workaround for missing published artifacts. Confirm the release tag/commit, publisher checksum provenance and image pull authorization independently. Keep immutable digest pins.
+
+Verify the downloaded files **before editing them**, on macOS with:
 
 ```sh
-: "${PLATFORM_NAMESPACE:?Set the existing platform namespace}"
-kubectl get checlusters.org.eclipse.che -n "$PLATFORM_NAMESPACE"
-kubectl get configmaps -n "$PLATFORM_NAMESPACE" \
-  -l app.kubernetes.io/component=ai-tool-registry,app.kubernetes.io/part-of=che.eclipse.org
-kubectl get configmap editors-definitions -n "$PLATFORM_NAMESPACE"
+shasum -a 256 -c SHA256SUMS
 ```
 
-Use [provider guidance](/v1.12/guides/providers/) to merge approved entries into that existing registry. Validate image architecture, native libraries and tool dependencies against the installed editor; workspace readiness does not establish model compatibility.
+On systems with `sha256sum`, use `sha256sum -c SHA256SUMS`. Use the complete checksum-covered asset set; missing or mismatched files are not successful verification. Keep original verified assets separate from your reviewed installation copies.
+
+### Configure the installation copies
+
+Keep the default installation namespace `autocode-system` for this first installation. Set `PLATFORM_NAMESPACE` to the existing platform namespace. Review the YAML and edit only the relevant fields:
+
+| File | Required review/customization |
+| --- | --- |
+| `k8s-autocode.yaml` | In Deployment `k8s-autocode-controller`, set the manager argument `--platform-namespace=…` to the real platform namespace and explicitly set `--editor-key=…` to a key present in its `editors-definitions` ConfigMap. Keep `--workspace-config=autocode`, separate ServiceAccounts and installation-local Leases. Review the embedded admission set against the standalone copy. |
+| `k8s-autocode-operator-platform-rbac.yaml` | Change the platform Role and RoleBinding namespace from the shipped `openshift-devspaces` to the real platform namespace. Leave installation-local objects and ServiceAccount subjects in `autocode-system`. |
+| Both policy copies | Keep the three policies/bindings consistent. Review the approved administrator groups and exact bootstrap username `system:serviceaccount:autocode-system:k8s-autocode-namespace-controller`. Any deliberate identity customization must be reflected in both copies. |
+
+Do not apply a blanket namespace transform: platform, installation, tenant and cluster scopes differ. A non-default installation namespace also requires coordinated changes to all ServiceAccount subjects, policy usernames, policy-reader grants, Deployments and Lease placement. Workload discovery is cluster-wide; there is no watch-namespace flag.
+
+The platform reader has scoped ConfigMap/CheCluster access and Deployment list access needed for dashboard discovery, not cluster-wide Secret access. The privileged namespace-bootstrap identity and workload identity must remain separate. Bootstrap grants workload permissions only in enrolled namespaces.
 
 ## Install administrator gates before controllers
 
-Use matching CRDs, manifests and immutable controller images from the release identified below. Do not apply a later minor's API example to older CRDs. Release installation artifacts may require authorized distribution access; obtain the reviewed bundle from your administrator rather than relying on private source links. Do not mix direct Deployment management with an OLM-owned installation.
+Use an administrator authorized both by RBAC and by the admission group boundary. Kubernetes 1.30+ is required for the stable policy API. Apply the standalone boundary first:
 
-The complete fail-closed admission set is required: autocode-enrollment-administrators, autocode-workspace-deployments and autocode-workspace-pods, with enforcing Deny bindings. The supplied mechanism requires Kubernetes 1.30 or later; this is a prerequisite, not a compatibility certification. Controllers refuse startup if these gates cannot be read. Policy installation/repair is administrator-owned; OLM does not make the enrollment-policy prerequisite disappear.
+```sh
+kubectl create namespace autocode-system
+kubectl apply -f k8s-autocode-operator-enrollment-policy.yaml
+kubectl get validatingadmissionpolicies \
+  autocode-enrollment-administrators autocode-workspace-deployments autocode-workspace-pods
+kubectl get validatingadmissionpolicybindings \
+  autocode-enrollment-administrators autocode-workspace-deployments autocode-workspace-pods
+```
 
-Restrict enrollment mutation to the approved administrator group and exact bootstrap identity. RBAC cluster-admin does not by itself establish the admission group identity. If the installation namespace changes, update ServiceAccount subjects, bootstrap username and policy-reader grants coherently. Use separate namespace-bootstrap and workload identities; running both under a broad administrator kubeconfig is not least-privilege evidence.
+If the installation namespace already exists, review its ownership rather than treating an AlreadyExists response as evidence of a clean installation. Inspect policy type-check warnings/status and confirm each binding enforces `Deny` before proceeding. Enrollment policy protects namespace enrollment/provenance; the other two enforce final Deployment/Pod restrictions. Do not relax them to accommodate a failed agent sandbox. Controllers refuse startup when the complete enforcing boundary cannot be read.
+
+Apply the separately scoped platform permissions, then the core installation:
+
+```sh
+kubectl apply -f k8s-autocode-operator-platform-rbac.yaml
+kubectl apply -f k8s-autocode.yaml
+kubectl rollout status deployment/k8s-autocode-namespace-controller \
+  -n autocode-system --timeout=180s
+kubectl rollout status deployment/k8s-autocode-controller \
+  -n autocode-system --timeout=180s
+```
+
+The core file also includes the admission set; this is why its policies must agree with the standalone file. Do not apply optional interaction/workflow/MCP/broker manifests for the first Task.
+
+If rollout fails, inspect the two Deployments' Pod Events and controller logs privately. Image pull errors require approved registry access; policy errors require administrator repair; platform discovery errors require matching namespace/editor configuration and scoped reader RBAC. A Ready controller does not validate developer RBAC or workspace execution.
 
 ## Enroll and verify a namespace
 
-For an approved existing namespace, an administrator may label it:
+Continue at [Enroll without taking over identities](/v1.12/getting-started/administrator/#enroll-without-taking-over-identities). That is the single onboarding procedure for enrollment, UID-bound readiness and the no-provider Task handoff. Do not submit work before readiness matches the actual Namespace UID.
 
-```sh
-kubectl label namespace example-team autocode.k8s-autocode.dev/enabled=true
-kubectl get namespace example-team \
-  -o jsonpath='{.metadata.uid}{"\n"}{.metadata.annotations.autocode\.k8s-autocode\.dev/ready}{"\n"}'
-```
-
-The ready marker must equal the actual Namespace UID; inspect Events and namespace-controller diagnostics on conflict. Label-only enrollment preserves external human RBAC and Che ownership and synthesizes no enrollment CR. Declarative AutocodeNamespace enrollment instead records Created/Adopted provenance and explicit users/groups. Removing the label does not disable a namespace while its enrollment CR remains authoritative. Never reassign personal ownership while workspaces or credentials remain.
-
-The namespace-local autocode workspace configuration must persist user home, forbid privilege escalation, drop ALL capabilities with none added, and restrict Pod/container overrides of identity/security settings before repository bootstrap. Preserve platform CA, routing and storage defaults. An existing externally owned object blocks adoption rather than being overwritten. Use the [workspace configuration example](/examples/v1.12/workspace-config.yaml) and [devfile boundary](/v1.12/concepts/repository-devfiles/).
+The namespace-local `autocode` workspace configuration must preserve persistent home and platform CA/routing/storage defaults, forbid privilege escalation, drop ALL capabilities and restrict identity/security overrides. Externally owned conflicting scaffolding blocks adoption rather than being overwritten. See the [workspace configuration example](/examples/v1.12/workspace-config.yaml) and [repository devfile boundary](/v1.12/concepts/repository-devfiles/).
 
 ## Configure credentials and launch
 
-Provision private model/Git mounts and non-secret model configuration before starting work. Runtime parameters may hold endpoint/model choices, never credentials. Shared/headless namespaces must not blanket-automount personal Secrets. Only explicitly materializable Secrets may supply artifacts or MCP values. Watched mount changes can restart Pods and destroy tmux; finish or cancel Tasks first and plan recovery.
+No model credential or provider is needed for [the first developer Task](/v1.12/getting-started/developer/). Apply only its `readme-check` Runtime/Agent prerequisites if the developer lacks configuration-write permission.
 
-Trusted completion credentials remain controller/helper-only; never mount them into a workspace. The optional interaction service, MCP service, event listener and credential broker have distinct authentication/TLS boundaries and are not needed for core process execution. See [MCP deployment](/v1.12/guides/mcp/), [events](/v1.12/concepts/runtime-events/) and [credential sync](/v1.12/guides/credential-sync/).
+For real Codex work, complete the [optional provider preparation and codex-coder prerequisites](/v1.12/getting-started/administrator/#install-provider-entries-in-the-existing-registry) before launching. Never store credentials in Runtime parameters. Shared/headless namespaces must not blanket-mount personal Secrets. Watched mount changes can restart Pods and destroy tmux; finish or cancel Tasks before changes.
 
-Create trusted Runtime/Environment/Agent declarations, then use the [developer quickstart](/v1.12/getting-started/developer/). Require namespace UID-bound readiness, final Pod security/identity and actual authenticated tool execution, not just a Ready editor.
+Trusted completion credentials remain controller/helper-only. Interaction, MCP, event listeners and credential brokers have distinct authentication/TLS boundaries and belong in [advanced next steps](/v1.12/guides/overview/), not installation prerequisites.
 
 ## Platform evidence
 
-[Recorded validation](/v1.12/operations/platforms/) distinguishes older live OpenShift/upstream Che flows from new provider, Workspace, CLI and credential-sync gates. Do not infer universal Kubernetes support from API portability. Follow the [upgrade and rollback procedure](/v1.12/operations/upgrades/) for release changes.
+[Recorded validation](/v1.12/operations/platforms/) separates historical platform runs from current provider, Workspace and credential-sync gates. These instructions are not a claim of a live v1.12 run or universal Kubernetes support.
 
 ## Release scope
 
-Product v1.12.0, commit `348c649851c2daddeed1f0b3484e7d493c072152`. Implementation and recorded validation are distinct; a procedure is not a claim that it was executed on every platform.
+Product v1.12.0, commit `348c649851c2daddeed1f0b3484e7d493c072152`.

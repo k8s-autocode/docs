@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { current, versionTarget } from "@/lib/navigation.mjs";
 type Entry = {
+	section: string;
 	title: string;
 	description: string;
 	body: string;
@@ -78,7 +79,8 @@ export function PortalControls({
 				.sort(
 					(a, b) =>
 						Number(b.title === term) - Number(a.title === term) ||
-						Number(b.title.includes(term)) - Number(a.title.includes(term)),
+						Number(b.title.includes(term)) - Number(a.title.includes(term)) ||
+						Number(b.text.includes(term)) - Number(a.text.includes(term)),
 				)
 				.slice(0, 20)
 				.map((p) => p.page)
@@ -160,7 +162,7 @@ export function PortalControls({
 										<strong>{p.title}</strong>
 										<span>{p.description}</span>
 										<small>
-											{p.version} · {p.url.split("/")[2]}
+											{p.version} · {p.section}
 										</small>
 									</a>
 								</li>

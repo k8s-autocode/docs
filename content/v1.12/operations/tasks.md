@@ -4,8 +4,7 @@ description: "Observe, attach, complete, cancel and recover finite coding tasks 
 ---
 
 For the terminal workflow, [start a Task and retrieve its changes with autocodectl](/v1.12/operations/task-cli/). This page covers the underlying lifecycle, editor takeover, Kubernetes commands and optional authenticated interaction. Check [platform evidence](/v1.12/operations/platforms/) for validation boundaries.
-Provision identity, model configuration and credentials using
-[installation](/v1.12/operations/installation/) **before** applying a Task.
+For a first run without a model, [check a README](/v1.12/getting-started/developer/). Before using a coding agent, [set up the tool and its credentials](/v1.12/guides/providers/).
 
 For persistent experimentation rather than finite Task execution, use the
 [Workspace operations guide](/v1.12/concepts/persistent-workspaces/); browser
@@ -179,32 +178,7 @@ A full generated `ac-<UID>` also works and may require list permission. The CLI 
 
 ## Native terminal access
 
-The public Homebrew tap serves macOS and Linux (arm64 or amd64). The archives
-stay in the **private** GitHub release: you need read access to repository
-contents. Sign in with `gh auth login` using an authorized account. Give
-Homebrew's downloader a temporary credential scoped to `api.github.com`:
-
-```sh
-(
-  set -eu
-  umask 077
-  dir=$(mktemp -d)
-  trap 'rm -rf -- "$dir"' EXIT
-  printf 'machine api.github.com login x-access-token password ' > "$dir/netrc"
-  gh auth token --hostname github.com >> "$dir/netrc"
-  printf 'netrc-file = "%s/netrc"\nnetrc-optional\n' "$dir" > "$dir/curlrc"
-  HOMEBREW_CURLRC="$dir/curlrc" brew install k8s-autocode/tap/autocodectl
-)
-```
-
-For an upgrade, run `brew update` and use `brew upgrade k8s-autocode/tap/autocodectl`
-in place of `brew install` above. Do not enable shell tracing or share the
-credential files. The formula verifies the archive SHA-256 before installation.
-Alternatively, build with `make autocodectl` and put `.bin/autocodectl` on your
-`PATH`, or install the CLI from a release containing the
-`autocodectl_<tag>_<os>_<arch>.tar.gz` archive after checking `SHA256SUMS`.
-Install `kubectl` or `oc` for attachment. Both lookup and exec use your
-kubeconfig identity. No interaction service, token or editor is needed.
+[Install autocodectl](/v1.12/guides/install-cli/) from an approved archive or the Homebrew tap. You'll also need `kubectl` or `oc` for attachment. Both lookup and exec use your kubeconfig identity. No interaction service, separate token or editor is needed.
 
 ```sh
 autocodectl workspace list --context dev -n team
