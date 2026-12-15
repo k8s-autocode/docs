@@ -1,90 +1,94 @@
 ---
-title: Review an agent's patch
-description: Use OMP to edit one file, fetch the change without Git push access and finish the Task after review.
+title: Review an agent’s patch
+description: Ask OMP to fix the mobile layout, bring the patch back to your laptop and test it before completing the Task.
 ---
 
-You'll bring a small documentation change back to a clean local checkout. The important order is **inspect, fetch, verify, then complete**. The first three steps need a running Task. You can't fetch from a stopped development environment.
+The bug: a page displays at desktop width on a phone. An agent will edit a fresh checkout of [the original page](https://github.com/octocat/Spoon-Knife/blob/d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9/index.html). You’ll get a local patch without giving the agent push access.
+
+![Submit a Task, wait for the edit, fetch the patch while running, then test locally. Accept by completing or reject by cancelling.](/assets/diagrams/review.svg)
 
 ## Before you begin
 
-- Use [autocodectl v1.12](/v1.12/guides/install-cli/), Git and `kubectl`. Set `WORKSPACE_NAMESPACE` to your enrolled namespace.
-- Ask your administrator for the [OMP Agent](/examples/v1.12/omp-agent.yaml), its [Runtime](/examples/v1.12/omp-runtime.yaml) and [Environment](/examples/v1.12/environment.yaml). Confirm [OMP and its native model profile](/v1.12/guides/providers/#omp) work in a **new Task**. Use an approved account without Git write credentials. This exercise consumes model usage.
-- Confirm you can create, watch and patch Tasks and [read the running checkout](/v1.12/operations/task-cli/#retrieve-before-completion). `pods/exec` is a powerful permission. Don't request it for untrusted workloads.
+- [Log in from a terminal](/v1.12/getting-started/login/) and [install autocodectl v1.12](/v1.12/guides/install-cli/). You need Git, `kubectl` and permission to create, read, watch, patch and delete Tasks and [inspect the live checkout](/v1.12/operations/task-cli/#retrieve-before-completion).
+- Ask for [omp-coder](/examples/v1.12/omp-agent.yaml) with the [Manual Runtime](/examples/v1.12/omp-runtime.yaml), [Environment](/examples/v1.12/environment.yaml) and working [model access in new Tasks](/v1.12/guides/providers/#omp). This run can incur charges. Use an identity without Git write credentials. Instructions alone can’t prevent a push.
+- Save [mobile-task.yaml](/examples/v1.12/mobile-task.yaml) in the parent directory of the [local exercise](/v1.12/getting-started/developer/). Start there, **outside** `autocode-sample`. If you skipped the exercise, first run `git clone https://github.com/octocat/Spoon-Knife.git autocode-sample`.
 
-## 1. Prepare a clean local copy
-
-Use the `autocode-sample` clone from [the local check](/v1.12/getting-started/developer/#try-the-check-locally). From its parent directory, create a **new** working tree at the exact commit the Task will use:
+## 1. Prepare a clean comparison
 
 ```sh
 : "${WORKSPACE_NAMESPACE:?Set your enrolled namespace}"
-base=ec3417ff4801d40cdc73b9821001c33ab435dd71
+base=d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9
 git -C autocode-sample worktree add --detach ../autocode-review "$base"
+kubectl get autocodeagent omp-coder -n "$WORKSPACE_NAMESPACE" \
+  -o jsonpath='{.spec.runtimeRef}{"\n"}'
 kubectl get autocoderuntime omp -n "$WORKSPACE_NAMESPACE" \
   -o jsonpath='{.spec.completionStrategy}{"\n"}'
 ```
 
-Expect `Manual`. Stop if it says `ProcessExit`: the tool could finish and the workspace could disappear before you get the patch.
+Expect a new `autocode-review` directory, `omp` and `Manual`. Stop if the Runtime uses `ProcessExit`: it may finish before you can retrieve the patch. Your local edit stays in the original directory.
 
-## 2. Start a Task that waits for review
+## 2. Submit the fix once
+
+Read `mobile-task.yaml`. Check the repository, full commit and instructions. The Task requires a change, not a pull request. First ask Kubernetes to validate it:
 
 ```sh
-autocodectl task start readme-edit -n "$WORKSPACE_NAMESPACE" \
-  --agent omp-coder --repository https://github.com/k8s-autocode/docs.git \
-  --revision "$base" --timeout 30m --workspace-retention Never \
-  --instructions 'Change only the README.md heading Develop and preview to Preview the documentation locally. Do not commit or push. Stop editing and wait for review.'
+kubectl create -n "$WORKSPACE_NAMESPACE" --dry-run=server -f mobile-task.yaml -o yaml
 ```
 
-Copy the UID from the creation receipt. In the same terminal, run the following and paste it at the prompt:
+If the preview is correct, submit **once**. Capture the new Task’s UID so later commands can detect a replacement with the same name.
 
 ```sh
-printf 'Task UID: '
-read -r TASK_UID
-: "${TASK_UID:?Use the UID from the creation receipt}"
-autocodectl task status readme-edit -n "$WORKSPACE_NAMESPACE"
+TASK_UID=$(kubectl create -n "$WORKSPACE_NAMESPACE" -f mobile-task.yaml -o jsonpath='{.metadata.uid}')
+: "${TASK_UID:?Stop and check the create result}"
+printf 'Task UID: %s\n' "$TASK_UID"
+autocodectl task status mobile-viewport -n "$WORKSPACE_NAMESPACE"
 ```
 
-Compare the UID. Once the Task is `Running`, use `autocodectl task attach readme-edit -n "$WORKSPACE_NAMESPACE" --readonly` to see when OMP has stopped editing. Press **Ctrl+b**, release, then **d** to detach. Don't exit OMP or wait for the Task to succeed yet.
+If creation times out or returns `AlreadyExists`, stop and inspect the existing request. Don’t attach to or delete someone else’s work. If you submitted through [Mission Control](/v1.12/guides/dashboard/), use its UID and skip creation here.
 
-## 3. Preview and save the change
+## 3. Wait for the edit
+
+Repeat the status command until the UID matches and the phase is `Running`. Then watch without sending input:
 
 ```sh
-autocodectl task diff readme-edit -n "$WORKSPACE_NAMESPACE" --uid "$TASK_UID"
-autocodectl task fetch readme-edit -n "$WORKSPACE_NAMESPACE" \
-  --uid "$TASK_UID" --output readme-edit.patch
+autocodectl task attach mobile-viewport -n "$WORKSPACE_NAMESPACE" --readonly
 ```
 
-Look for just the requested heading change. The two commands take separate snapshots. If there are no changes, `fetch` writes no file. If the file exists, choose another name; the CLI won't overwrite it. Treat the patch as untrusted and potentially sensitive.
+When the agent stops editing, detach with **Ctrl+b**, then **d**. Don’t exit the tool or complete the Task. If startup stalls, [inspect the last successful step](/v1.12/operations/troubleshooting/).
 
-## 4. Check the saved patch locally
+## 4. Retrieve and test the patch
 
 ```sh
-git -C autocode-review apply --stat ../readme-edit.patch
-git -C autocode-review apply --check ../readme-edit.patch
+autocodectl task diff mobile-viewport -n "$WORKSPACE_NAMESPACE" --uid "$TASK_UID"
+autocodectl task fetch mobile-viewport -n "$WORKSPACE_NAMESPACE" \
+  --uid "$TASK_UID" --output mobile-agent.patch
+git -C autocode-review apply --stat ../mobile-agent.patch
+git -C autocode-review apply --check ../mobile-agent.patch
 ```
 
-Expect one changed file and a silent successful check. These commands do not apply the patch. Open `readme-edit.patch` in a trusted text viewer and review every line. Reject unexpected paths, binary content or extra changes. Only then apply it in the new working tree:
+The first two commands take separate snapshots. If there’s no change, `fetch` writes no file. It won’t overwrite an existing patch. Review the saved file in a trusted viewer. Expect one viewport declaration in `index.html` and width limits in `styles.css`, with no scripts, other paths or binary changes. Only apply it if you trust every line:
 
 ```sh
-git -C autocode-review apply ../readme-edit.patch
+git -C autocode-review apply ../mobile-agent.patch
 git -C autocode-review diff --check
-git -C autocode-review diff -- README.md
+git -C autocode-review diff -- index.html styles.css
 ```
 
-You now have a local, uncommitted edit. Nothing was pushed. Keep this checkout until you've saved any work you want.
+Open `autocode-review/index.html`. Reload in a 375 px phone view. Verify `document.documentElement.clientWidth` and `document.documentElement.scrollWidth` both return `375` and zoom still works. Compare with your original exercise. The two patches don’t have to be byte-identical.
 
-## 5. Finish the remote run
+## 5. Accept or reject
 
-If you accept the result, ask Autocode to complete the still-running Task:
+**Accept:** request completion while the Task is running. This does not commit your local edit.
 
 ```sh
-autocodectl task complete readme-edit -n "$WORKSPACE_NAMESPACE" --uid "$TASK_UID"
-autocodectl task watch readme-edit -n "$WORKSPACE_NAMESPACE" --timeout 5m
+autocodectl task complete mobile-viewport -n "$WORKSPACE_NAMESPACE" --uid "$TASK_UID"
+autocodectl task watch mobile-viewport -n "$WORKSPACE_NAMESPACE" --timeout 5m
 ```
 
-Check for the same UID, `ManualAttestation` and `Succeeded`. The completion request alone isn't success. If you reject the edit, [cancel instead](/v1.12/operations/tasks/#request-cancellation-from-the-terminal). For an error, [diagnose the Task](/v1.12/operations/troubleshooting/) before retrying.
+Check for the same UID, `ManualAttestation` and `Succeeded`. A completion request alone is not success. **Reject:** [cancel instead](/v1.12/operations/tasks/#request-cancellation-from-the-terminal) and wait for the terminal phase. Cancellation does not undo remote side effects.
 
-Once terminal, delete your Task with `kubectl delete autocodetask readme-edit -n "$WORKSPACE_NAMESPACE"`. The `Never` policy removes the remote environment. Your patch and working tree stay local. Once the tree is clean and its work is safely saved elsewhere, remove it with `git -C autocode-sample worktree remove ../autocode-review`.
+After confirming ownership and terminal status, remove the Task with `kubectl delete autocodetask mobile-viewport -n "$WORKSPACE_NAMESPACE"`. `Never` removes its remote environment. Your patch and worktree remain local. Once the review tree is clean and any wanted work is saved, remove it with `git -C autocode-sample worktree remove ../autocode-review`.
 
-**Next:** [Adapt the workflow to your own repository](/v1.12/operations/task-cli/) or [configure trusted publication](/v1.12/operations/optional-services/) if your team needs pull requests instead of local patches.
+**Next:** [Use your own repository](/v1.12/guides/overview/#work-on-your-own-repository) or [start from an approved GitHub issue](/v1.12/guides/github-webhooks/).
 
 Product v1.12.0, commit `348c649851c2daddeed1f0b3484e7d493c072152`.

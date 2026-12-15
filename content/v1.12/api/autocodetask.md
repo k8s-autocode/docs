@@ -33,6 +33,7 @@ spec:
 Other examples:
 
 - [codex-task.yaml](/examples/v1.12/codex-task.yaml)
+- [mobile-task.yaml](/examples/v1.12/mobile-task.yaml)
 - [omp-task.yaml](/examples/v1.12/omp-task.yaml)
 - [task.yaml](/examples/v1.12/task.yaml)
 

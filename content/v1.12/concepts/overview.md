@@ -1,46 +1,37 @@
 ---
 title: What is Autocode?
-description: Follow a request from a Git repository to a reviewed change, without needing a cluster to read along.
+description: Understand what runs on the cluster, what stays on your laptop and how to choose between a Task and a Workspace.
 ---
 
-Autocode runs coding tools such as OMP and Codex on a Kubernetes cluster. You give it a repository, a revision and a request. It prepares a checkout, runs the configured tool there and tracks the result. Your laptop can disconnect while the work continues.
-
-Imagine a test fails every February 29. You want an agent to add a regression test and fix the date calculation, but you don't want it to push to your repository.
+Autocode runs a coding tool in a development environment on Kubernetes. You can close your laptop while the agent works. Your local files aren’t uploaded: the cluster checks out the Git revision you specify.
 
 ## What you send
 
-You submit a **Task**. It names a saved **Agent** configuration, pins the commit to work from and gives the agent instructions. For this example you would choose an Agent configured to wait for review and without Git push credentials.
+Suppose a website appears zoomed out on phones. You want a small change you can test before anyone pushes it. Submit a **Task** with a repository, a commit, an **Agent** name and instructions:
 
-> Add a failing test for February 29, fix the calculation and run the date tests. Leave the changes in the checkout for me to review. Don't commit or push.
+> Add a viewport declaration and make the image and paragraph fit a phone screen without horizontal scrolling. Preserve zoom. Leave the change for review.
 
-Instructions guide the model. Permissions, not the wording of a prompt, determine what it can access.
+An Agent is a saved configuration, not a model or a running process. It selects a **Runtime** (how to start and finish the tool) and optionally an **Environment** (extra tools and files). [OMP, Codex, OpenCode, Claude and other compatible CLIs](/v1.12/guides/providers/) can have different configurations. Which ones you can use depends on your namespace.
 
 ## What happens on the cluster
 
-1. Autocode resolves the Agent and queues the Task. An Agent is a reusable configuration, not a process waiting on your laptop.
-2. Eclipse Che or Red Hat OpenShift Dev Spaces prepares a development environment called a **DevWorkspace**. It checks out the selected revision. A repository can supply its own development setup or use the platform default.
-3. Autocode starts the tool in a terminal session. You can follow the Task, attach to see what the tool is doing, or disconnect and come back.
-4. With manual completion, you review the diff and fetch a patch **while the Task is running**. After you request completion, Autocode checks the Git result against the Task's policy and stops or removes the environment.
+![The CLI or Mission Control submits a request through Kubernetes. Autocode resolves the Agent and asks the workspace platform for an isolated checkout in the enrolled namespace.](/assets/diagrams/execution.svg)
 
-You now have a local patch to inspect, test and commit yourself. Other workflows can finish on process exit or use a separately configured service to publish a pull request. A successful Task means its completion rules passed. It doesn't mean the fix is correct.
+The controller queues the request, prepares a DevWorkspace through Eclipse Che or OpenShift Dev Spaces and starts the tool there. Git and model access belong to that environment. Asking the model not to push doesn’t remove its permissions.
+
+A **Manual** Task leaves time to inspect and fetch a patch while the tool is live. A **ProcessExit** Task can finish as soon as the command exits. Autocode checks the configured Git requirements before reporting success. It can check that something changed, not that the page now fits a phone.
 
 ## When to use a Workspace instead
 
-If you want to explore the bug with the agent, edit files yourself and resume the same checkout tomorrow, open a **Workspace**. You decide when to stop and restart it. A Task always gets a separate checkout; it cannot work inside your existing Workspace.
+![The same Agent can back a finite Task and an independent persistent Workspace.](/assets/diagrams/resources.svg)
 
-| You want to… | Start with |
-| --- | --- |
-| Check the setup without an AI account | [Run your first Task](/v1.12/getting-started/developer/) |
-| Ask a model to read a repository | [Run a coding agent](/v1.12/getting-started/first-agent/) |
-| Review code before it leaves the cluster | [Bring back a patch](/v1.12/guides/review-changes/) |
-| Work interactively over several sessions | [Open a Workspace](/v1.12/getting-started/first-workspace/) |
+Choose a [Task](/v1.12/guides/review-changes/) when you can state a concrete outcome. Choose a [Workspace](/v1.12/getting-started/first-workspace/) when you want to explore, edit together or reopen the same checkout tomorrow. A Task never runs inside your persistent Workspace. Disconnecting leaves a running session alone; stopping a Workspace does not preserve its processes.
 
-## What you need
+## Where to start
 
-**Using an existing installation?** Ask for access to an enrolled Kubernetes namespace (your team's working area) and the name of an approved Agent. The first exercise uses only `kubectl` and a fixed Git check. Model-backed work also needs a tool, a model account and permission to use it.
-
-**Setting up a cluster?** Autocode is a controller, not an AI model or a hosted development service. It needs Che or Dev Spaces, storage and an approved Autocode distribution. The public examples alone cannot install it. [Prepare a cluster](/v1.12/getting-started/administrator/) explains the installation and handoff.
-
-**No cluster yet?** [Try the same check locally](/v1.12/getting-started/developer/#try-the-check-locally) to see the input and result before setting up Kubernetes.
+- [Reproduce the mobile bug locally](/v1.12/getting-started/developer/) without a cluster or model.
+- [Compare deployments](/v1.12/getting-started/deployments/) if you want to run the platform yourself.
+- [Log in](/v1.12/getting-started/login/) if you already have a namespace.
+- [Explore the architecture](/v1.12/architecture/overview/) for controller responsibilities, startup and recovery.
 
 Product v1.12.0, commit `348c649851c2daddeed1f0b3484e7d493c072152`.

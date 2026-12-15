@@ -5,7 +5,7 @@ export const metadata: Metadata = {
 	metadataBase: new URL("https://docs.k8s-autocode.dev"),
 	title: { default: "Autocode documentation", template: "%s · Autocode docs" },
 	description:
-		"Run coding agents in Kubernetes with Eclipse Che or OpenShift Dev Spaces. Start with a Git check, run an agent and review its changes.",
+		"Try a coding workflow locally, sign in to a cluster and review an agent's patch in Eclipse Che or OpenShift Dev Spaces.",
 	icons: { icon: "/assets/brand/mark.svg" },
 	openGraph: {
 		type: "website",

@@ -3,11 +3,11 @@ title: Open a persistent Workspace
 description: Start a remote shell, verify the checkout, then stop and reopen it without starting a model.
 ---
 
-Use a **Workspace** when you want to explore code yourself or work alongside an agent. Unlike a [Task](/v1.12/getting-started/developer/), it has no completion deadline or result policy. You own the checkout. Other Tasks always get their own development environments.
+Use a **Workspace** when you want to explore code yourself or work alongside an agent. Unlike a [Task](/v1.12/guides/review-changes/), it has no completion deadline or result policy. You own the checkout. Other Tasks always get their own development environments.
 
 ## Before you begin
 
-Use the same namespace and `readme-check` Agent as [your first Task](/v1.12/getting-started/developer/). You don't need Codex or a model account. You need `kubectl`, [autocodectl](/v1.12/guides/install-cli/) and permission to create, read, watch, patch and delete Workspaces and [attach to a terminal](/v1.12/operations/tasks/#native-terminal-access).
+[Log in](/v1.12/getting-started/login/) to a namespace with the [readme-check Agent](/v1.12/getting-started/administrator/#verify-as-the-intended-developer). You don't need a model account. You need `kubectl`, [autocodectl](/v1.12/guides/install-cli/) and permission to create, read, watch, patch and delete Workspaces and [attach to a terminal](/v1.12/operations/tasks/#native-terminal-access).
 
 ## 1. Prepare the checkout
 

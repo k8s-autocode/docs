@@ -3,7 +3,7 @@ title: Install autocodectl
 description: Install the terminal client on macOS or Linux and check which cluster and namespace it can reach.
 ---
 
-`autocodectl` is the command-line client for Autocode. You can [submit your first Task with kubectl](/v1.12/getting-started/developer/) without installing it. Use the client to attach to a terminal, follow a Task, diagnose a failure or fetch a patch.
+`autocodectl` uses your [Kubernetes login](/v1.12/getting-started/login/). Use it to attach to a terminal, follow a Task, diagnose a failure or fetch a patch. You can [verify the installation with kubectl](/v1.12/operations/verify-installation/) without it.
 
 ## Choose a download
 

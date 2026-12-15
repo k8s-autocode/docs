@@ -7,7 +7,9 @@ Use the examples for your installed release. The product version is v1.12; the K
 
 ## Start with one working set
 
-A trusted administrator installs the Runtime and Agent in order. As a developer, use the Task to [run a check](/v1.12/getting-started/developer/) or the Workspace to [open a shell](/v1.12/getting-started/first-workspace/).
+For the [mobile layout fix](/v1.12/getting-started/developer/), download [mobile-task.yaml](/examples/v1.12/mobile-task.yaml). Use it for [local API validation](/v1.12/operations/local-cluster/) or with a configured [OMP Agent for patch review](/v1.12/guides/review-changes/).
+
+For a no-model cluster check, a trusted administrator installs the Runtime and Agent below in order. As a developer, use the Task to [verify execution](/v1.12/operations/verify-installation/) or the Workspace to [open a shell](/v1.12/getting-started/first-workspace/).
 
 | File | What it does | Field reference |
 | --- | --- | --- |

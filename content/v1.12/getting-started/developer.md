@@ -1,117 +1,88 @@
 ---
-title: Run your first Task
-description: Check a real Git revision on Kubernetes and verify the result without sending a prompt to a model.
+title: Try a fix on your laptop
+description: Fix a page that looks tiny on phones, then save a patch. No cluster, login or model account needed.
 ---
 
-You'll ask Autocode to find a heading in this site's README. This first run uses Git instead of an AI model so you can test the checkout, execution and cleanup before adding credentials. It doesn't edit or push anything.
+You’re reviewing a bug report: **“The page opens zoomed out on my phone.”** You’ll reproduce it in a small public project, make the smallest fix and save a patch. Then you’ll see how to delegate the same change to an agent.
 
-## Before you begin
+This is a local rehearsal, not an Autocode installation. Want Kubernetes on your laptop instead? [Start with Podman Desktop and kind](/v1.12/operations/local-cluster/).
 
-For the cluster steps, you need [kubectl](https://kubernetes.io/docs/tasks/tools/), a signed-in Kubernetes context and an **enrolled namespace** with the `readme-check` Agent. Ask the platform administrator to [prepare the namespace and example Agent](/v1.12/getting-started/administrator/) if you don't have these yet. You don't need `autocodectl` or a dashboard.
+## 1. Reproduce the problem
 
-## Try the check locally
-
-This optional step works with Git alone. Run it in a directory where `autocode-sample` doesn't exist. It downloads the public docs repository and reads a [specific README](https://github.com/k8s-autocode/docs/blob/ec3417ff4801d40cdc73b9821001c33ab435dd71/README.md) without checking out files.
+Use Git and a POSIX shell in a new directory. You need internet access to clone the sample. No packages from the repository need to be installed.
 
 ```sh
-git clone --no-checkout https://github.com/k8s-autocode/docs.git autocode-sample
-git -C autocode-sample grep -F -e '# Autocode documentation' \
-  ec3417ff4801d40cdc73b9821001c33ab435dd71 -- README.md
+git clone https://github.com/octocat/Spoon-Knife.git autocode-sample
+cd autocode-sample
+git switch --detach d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9
 ```
 
-Look for `README.md:# Autocode documentation`. Keep the sample for the [patch review tutorial](/v1.12/guides/review-changes/) or remove just the directory you created. This checks the input, not your cluster.
+Open `index.html` in a browser. In developer tools, enable phone emulation at **375 px** and reload. In the console, enter `document.documentElement.clientWidth`. A browser using a wide desktop layout reports a value larger than 375. In [the original HTML](https://github.com/octocat/Spoon-Knife/blob/d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9/index.html), the head has no viewport declaration.
 
-## 1. Check your access
+## 2. Fit the page to the phone
 
-Replace `team-dev` with the namespace your administrator gave you. Run the following commands in the same terminal. Check the context before creating anything.
+Add this line inside `<head>` immediately before `<title>` in `index.html`. Save the file. Leave zoom enabled.
+
+```html
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+Reload in the same phone view. The layout width should now be 375. But try scrolling sideways: the image and paragraph still have fixed widths of 384 and 400 pixels. At the end of `styles.css`, add:
+
+```css
+#octocat, p {
+  max-width: 100%;
+}
+```
+
+Reload and enter `document.documentElement.scrollWidth` in the console. Both widths should now be 375. If not, make sure the browser loaded the edited stylesheet and the page has only one viewport declaration.
+
+## 3. Review the patch
 
 ```sh
-export WORKSPACE_NAMESPACE=team-dev
-kubectl config current-context
-kubectl get autocodeagent readme-check -n "$WORKSPACE_NAMESPACE" \
-  -o jsonpath='{.spec.runtimeRef}{"\n"}'
-kubectl auth can-i create autocodetasks -n "$WORKSPACE_NAMESPACE"
+git diff --check
+git diff --stat
+git diff -- index.html styles.css
+git diff -- index.html styles.css > ../mobile-local.patch
 ```
 
-Expect the Runtime name `readme-check` and `yes`. You also need to get, watch and delete your Task. If the Agent is missing, send your administrator the [Runtime YAML](/examples/v1.12/readme-runtime.yaml) and [Agent YAML](/examples/v1.12/readme-agent.yaml). A Runtime defines the command to run; changing one grants control over what executes in other people's workspaces.
+Expect a silent first command and changes only in `index.html` and `styles.css`. If whole files changed, check your editor’s line endings. The patch is outside the checkout so it won’t become part of the change. Nothing was pushed.
 
-## 2. Submit the request
+## 4. Turn the bug report into a Task
 
-Save [readme-task.yaml](/examples/v1.12/readme-task.yaml) in the current directory, or copy this YAML into a file with that name:
+Save [mobile-task.yaml](/examples/v1.12/mobile-task.yaml) **beside** `autocode-sample`. It pins the original commit, not the file you just edited.
 
 ```yaml
 apiVersion: autocode.k8s-autocode.dev/v1alpha1
 kind: AutocodeTask
 metadata:
-  name: check-readme
+  name: mobile-viewport
 spec:
-  agentRef: readme-check
+  agentRef: omp-coder
   source:
-    repository: https://github.com/k8s-autocode/docs.git
-    revision: ec3417ff4801d40cdc73b9821001c33ab435dd71
-  instructions: "# Autocode documentation"
-  timeout: 5m
+    repository: https://github.com/octocat/Spoon-Knife.git
+    revision: d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9
+  instructions: >-
+    The page looks zoomed out on phones. In index.html add a viewport
+    meta tag with width=device-width and initial-scale=1. In styles.css
+    cap #octocat and p at max-width: 100% to avoid horizontal scrolling.
+    Preserve zoom and content. Do not commit or push. Wait for review.
+  timeout: 30m
   workspaceRetention: Never
   completionPolicy:
-    changes: Optional
+    changes: Required
     pullRequest: Optional
     gitMode: Agent
 ```
 
-The `readme-check` Runtime passes `instructions` to `git grep` as literal search text. The quotes keep `#` from starting a YAML comment. `changes: Optional` lets a check succeed without editing files.
+`agentRef` names a reusable configuration. This one waits for your review. `changes: Required` makes an empty result fail, but it can’t tell whether the page works. That’s what your phone-width check is for.
 
-```sh
-kubectl create -n "$WORKSPACE_NAMESPACE" -f readme-task.yaml
-```
+## Choose the next step
 
-Look for `check-readme created`. If the name already exists, stop. Don't delete someone else's Task. Choose a unique `metadata.name` and use it in the remaining commands.
+- **Stay local:** [Check this Task on kind](/v1.12/operations/local-cluster/). Test API admission with the public schema, without downloading Autocode images.
+- **Run the agent:** [Log in](/v1.12/getting-started/login/), then [retrieve and compare the agent’s patch](/v1.12/guides/review-changes/). That is the first step that uses a model.
+- **Deciding what to request?** [Compare deployment options](/v1.12/getting-started/deployments/).
 
-## 3. Watch the checkout and execution
-
-```sh
-kubectl get autocodetask check-readme -n "$WORKSPACE_NAMESPACE" --watch \
-  -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,WORKSPACE:.status.workspace.name
-```
-
-`Pending` means the request is waiting. During `Starting`, the platform creates a development environment and checks out the pinned commit. `Running` can pass too quickly to see. When you see `Succeeded`, `Failed` or `Cancelled`, press **Ctrl+C**. If the phase doesn't change for several minutes, stop watching and [check the reason](/v1.12/operations/troubleshooting/). Stopping the watch doesn't cancel the Task.
-
-## 4. Verify the result
-
-```sh
-kubectl get autocodetask check-readme -n "$WORKSPACE_NAMESPACE" \
-  -o custom-columns=PHASE:.status.phase,EVIDENCE:.status.completionEvidence,BASE:.status.result.baseCommit
-```
-
-Expected result:
-
-```text
-PHASE       EVIDENCE      BASE
-Succeeded   ProcessExit   ec3417ff4801d40cdc73b9821001c33ab435dd71
-```
-
-The cluster ran the quiet form of the same Git search. A match returned exit code zero, and Autocode checked the Git result. Compare `BASE` to the revision in the YAML. This is stronger evidence than seeing a running Pod.
-
-**If the result differs**, inspect the reasons before deleting anything:
-
-```sh
-kubectl get autocodetask check-readme -n "$WORKSPACE_NAMESPACE" \
-  -o jsonpath='{range .status.conditions[*]}{.type}{": "}{.reason}{"\n"}{end}'
-```
-
-`AgentNotFound` or `RuntimeNotFound` means a named dependency is missing in this namespace. For startup failures, check [checkout and workspace diagnostics](/v1.12/operations/troubleshooting/). The five-minute execution timeout doesn't include queue and workspace startup time.
-
-## 5. Clean up
-
-After the Task reaches a terminal phase, remove your request:
-
-```sh
-kubectl delete autocodetask check-readme -n "$WORKSPACE_NAMESPACE"
-```
-
-`workspaceRetention: Never` tells Autocode to remove the Task's development environment. Leave the reusable Agent, Runtime and shared storage in place. If you need to stop early, [cancel the running Task](/v1.12/operations/tasks/#request-cancellation-from-the-terminal) first.
-
-## Next steps
-
-[Run a coding agent on the same repository](/v1.12/getting-started/first-agent/) to replace the fixed check with a natural-language request. If you prefer a terminal you can return to, [open a Workspace](/v1.12/getting-started/first-workspace/).
+Keep the clone for the comparison. Otherwise, discard only your new sample directory, YAML and patch once you no longer need them.
 
 Product v1.12.0, commit `348c649851c2daddeed1f0b3484e7d493c072152`.

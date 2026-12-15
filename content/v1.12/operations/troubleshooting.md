@@ -5,7 +5,7 @@ description: "Find out why a request is stuck, failed or impossible to attach to
 
 ## Find the last successful step
 
-If [your first Task](/v1.12/getting-started/developer/) didn't finish, keep the request and check its current state before changing anything. Use your actual name if it isn't `check-readme`. For a Workspace, replace `autocodetask check-readme` with `autocodeworkspace readme-shell`.
+If [the installation check](/v1.12/operations/verify-installation/) didn't finish, keep the request and check its current state before changing anything. Use your actual name if it isn't `check-readme`. For a Workspace, replace `autocodetask check-readme` with `autocodeworkspace readme-shell`.
 
 ```sh
 kubectl get autocodetask check-readme -n "$WORKSPACE_NAMESPACE" \

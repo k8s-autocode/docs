@@ -115,6 +115,26 @@ def page(minor, provenance, record, matches):
     return '\n'.join(lines) + '\n'
 
 
+def task_lab(record):
+    """Expose just the reviewed Task schema for a disposable API server."""
+    group, version = record['apiVersion'].split('/')
+    return yaml.safe_dump({
+        'apiVersion': 'apiextensions.k8s.io/v1',
+        'kind': 'CustomResourceDefinition',
+        'metadata': {'name': f'autocodetasks.{group}'},
+        'spec': {
+            'group': group,
+            'scope': record['scope'],
+            'names': {'plural': 'autocodetasks', 'singular': 'autocodetask', 'kind': record['kind']},
+            'versions': [{
+                'name': version, 'served': record['served'], 'storage': record['storage'],
+                'schema': {'openAPIV3Schema': record['schema']},
+                'subresources': {'status': {}},
+            }],
+        },
+    }, sort_keys=False)
+
+
 def generate(check):
     expected = {}
     previous = None
@@ -124,6 +144,8 @@ def generate(check):
             previous = minor
         path = ROOT / 'content' / minor / 'api' / (record['kind'].lower() + '.md')
         expected[path] = page(minor, provenance, record, manifests.get(record['kind'], {}))
+        if record['kind'] == 'AutocodeTask' and (ROOT / 'content' / minor / 'operations/local-cluster.md').exists():
+            expected[ROOT / 'public/labs' / minor / 'task-crd.yaml'] = task_lab(record)
     stale = []
     for path, content in expected.items():
         if not path.exists() or path.read_text() != content:

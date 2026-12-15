@@ -28,14 +28,21 @@ export default async function Page({
 	const { version } = await params;
 	const root = `/${version}/`;
 	const pages = readPages([version]);
-	const hasLessons = pages.some((page) => page.slug === "first-agent");
+	const links = [
+		["getting-started/developer", ""],
+		["operations/local-cluster", "Set up a local cluster"],
+		["getting-started/login", "Log in to Autocode"],
+		["guides/review-changes", "Review an agent’s patch"],
+		["getting-started/first-workspace", "Open a Workspace"],
+		["getting-started/administrator", "Prepare a team cluster"],
+	];
 	return (
 		<DocsPage toc={[]}>
-			<DocsTitle>Run coding agents on Kubernetes</DocsTitle>
+			<DocsTitle>Autocode documentation</DocsTitle>
 			<DocsDescription>
-				Give OMP or Codex a Git repository and a task. Autocode runs the agent
-				in its own checkout on Eclipse Che or OpenShift Dev Spaces. You can
-				disconnect, come back and review the changes.
+				Give a coding agent a Git commit and a request. Autocode runs it in a
+				separate Kubernetes workspace so you can disconnect and review the
+				changes later.
 			</DocsDescription>
 			<DocsBody>
 				{version !== current && (
@@ -44,115 +51,39 @@ export default async function Page({
 						<a href={`/${current}/`}>Read the current documentation</a>.
 					</p>
 				)}
-				{hasLessons && (
-					<p>
-						<a href={`${root}getting-started/developer/`}>Run your first Task</a>
-						{" · "}
-						<a href={`${root}getting-started/developer/#try-the-check-locally`}>
-							Try the Git check without a cluster
-						</a>
-					</p>
-				)}
-				<section className="walkthrough" aria-label="Example of a coding Task">
-					<blockquote>
-						“Add a regression test for February 29 and fix the date calculation.
-						Leave the changes for review.”
-					</blockquote>
-					<ol>
-						<li>
-							<strong>You submit a Task.</strong> Choose an agent, a Git commit
-							and instructions like these.
-						</li>
-						<li>
-							<strong>Autocode starts the agent.</strong> It runs in a separate
-							development environment on the cluster, not in your local
-							repository.
-						</li>
-						<li>
-							<strong>You review the work.</strong> Inspect the changes before
-							manual completion or use a configured pull request workflow.
-						</li>
-					</ol>
-				</section>
-				<p>
-					Want to work alongside the agent instead? A{" "}
-					<a
-						href={`${root}${hasLessons ? "getting-started/first-workspace" : "concepts/persistent-workspaces"}/`}
-					>
-						Workspace
-					</a>{" "}
-					keeps your checkout between sessions.{" "}
-					<a href={`${root}concepts/overview/`}>How Autocode works</a>
-				</p>
-				<h2>Where to start</h2>
 				<dl className="start-paths">
-					<div>
-						<dt>
-							<a href={`${root}getting-started/developer/`}>
-								I have a namespace
-							</a>
-						</dt>
-						<dd>
-							{hasLessons
-								? "Try a Git check locally, then run it in an enrolled namespace with kubectl. No model account needed."
-								: "Run your first Task with the developer examples for this release."}
-						</dd>
-					</div>
-					{hasLessons && (
-						<div>
-							<dt>
-								<a href={`${root}getting-started/first-agent/`}>
-									I have model access
-								</a>
-							</dt>
-							<dd>
-								Ask a configured Codex agent to read a public repository and
-								check how it finished.
-							</dd>
-						</div>
-					)}
-					<div>
-						<dt>
-							<a href={`${root}getting-started/administrator/`}>
-								I run the cluster
-							</a>
-						</dt>
-						<dd>
-							Check platform requirements and release access, install Autocode
-							and give a developer a namespace.
-						</dd>
-					</div>
+					{links.map(([path, label]) => {
+						const page = pages.find((p) => p.url === `${root}${path}/`);
+						if (!page) return null;
+						return (
+							<div key={path}>
+								<dt><a href={page.url}>{label || page.title}</a></dt>
+								<dd>{page.description}</dd>
+							</div>
+						);
+					})}
 				</dl>
-				<h2>After your first run</h2>
+				<h2>How Autocode works</h2>
+				<p>
+					A <a href={`${root}concepts/overview/`}>Task</a> runs once. A{" "}
+					<a href={`${root}concepts/persistent-workspaces/`}>Workspace</a> keeps
+					your checkout between sessions. Both use Eclipse Che or OpenShift Dev Spaces.
+				</p>
+				<p>
+					<a href={`${root}guides/providers/`}>Choose an agent</a>: OMP, Codex,
+					OpenCode and Claude are examples. Your namespace determines what you can run.
+				</p>
+				<h2>Find a guide or reference</h2>
 				<ul>
-					{hasLessons && (
-						<li>
-							<a href={`${root}guides/review-changes/`}>
-								Bring an agent’s patch back to your laptop
-							</a>{" "}
-							with autocodectl.
-						</li>
+					{pages.some((p) => p.slug === "deployments") && (
+						<>
+							<li><a href={`${root}getting-started/deployments/`}>Compare deployment options</a></li>
+							<li><a href={`${root}guides/integrations/`}>Connect GitHub, Alertmanager and model access</a></li>
+							<li><a href={`${root}guides/examples/`}>Download YAML examples</a></li>
+						</>
 					)}
-					<li>
-						<a href={`${root}guides/overview/`}>
-							Configure tools and integrations
-						</a>{" "}
-						for your own projects.
-					</li>
-					<li>
-						<a href={`${root}operations/troubleshooting/`}>
-							Find out why a Task is stuck
-						</a>{" "}
-						or failed.
-					</li>
-					<li>
-						<a
-							href={`${root}${hasLessons ? "guides/examples" : "api/autocodetask"}/`}
-						>
-							Browse YAML examples and API fields
-						</a>{" "}
-						for {version}.
-					</li>
+					<li><a href={`${root}operations/troubleshooting/`}>Troubleshoot a Task or Workspace</a></li>
+					<li><a href={`${root}api/autocodetask/`}>Look up Task API fields</a></li>
 				</ul>
 				<p className="machine-links">
 					<a href="https://k8s-autocode.dev">Product site</a> ·{" "}

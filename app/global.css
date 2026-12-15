@@ -200,48 +200,17 @@ kbd {
 	background: var(--color-fd-muted);
 	font-size: 14px;
 }
-.walkthrough {
-	margin-block: 1.25rem;
-	background: var(--color-fd-muted);
-	border-radius: 8px;
-	padding: 1.25rem 1.5rem;
+.prose img[src^="/assets/diagrams/"] {
+	display: block;
+	width: 100%;
+	max-width: 36rem;
+	margin: 1.5rem auto;
 }
-.walkthrough blockquote {
-	margin: 0;
-	padding: 0 0 1rem;
-	border: 0;
-	border-bottom: 1px solid var(--color-fd-border);
-	color: var(--color-fd-foreground);
-	font-size: 1.125rem;
-	font-style: normal;
-	font-weight: 500;
-	line-height: 1.45;
-	text-wrap: pretty;
-}
-.walkthrough blockquote::before,
-.walkthrough blockquote::after {
-	content: none;
-}
-.walkthrough ol {
-	margin: 1rem 0 0;
-	padding-left: 1.25rem;
-	list-style: decimal;
-}
-.walkthrough li {
-	margin: 0.625rem 0 0;
-	padding-left: 0.35rem;
-	font-size: 0.9375rem;
-	line-height: 1.5;
-}
-.walkthrough li::marker {
-	color: var(--color-fd-primary);
-	font-weight: 600;
-}
-.prose:has(.walkthrough) h2 {
-	margin-top: 1.4em;
+.dark .prose img[src^="/assets/diagrams/"] {
+	filter: invert(1) hue-rotate(180deg);
 }
 .start-paths {
-	margin: 0 0 2rem;
+	margin: 1.25rem 0 2rem;
 	border-top: 1px solid var(--color-fd-border);
 }
 .start-paths > div {
@@ -283,16 +252,26 @@ kbd {
 	border-radius: 7px;
 	background: var(--color-fd-muted);
 }
-.code-block:has(.language-yaml)::before,
-.code-block:has(.language-sh)::before,
-.code-block:has(.language-text)::before {
+.code-block::before {
 	position: absolute;
 	left: 20px;
 	top: 12px;
 	color: var(--color-fd-muted-foreground);
 	font-size: 0.8125rem;
 	font-weight: 500;
+	content: "Code";
+}
+.code-block:has(.language-yaml)::before {
 	content: "YAML";
+}
+.code-block:has(.language-json)::before {
+	content: "JSON";
+}
+.code-block:has(.language-html)::before {
+	content: "HTML";
+}
+.code-block:has(.language-css)::before {
+	content: "CSS";
 }
 .code-block:has(.language-sh)::before {
 	content: "Shell";
@@ -413,9 +392,6 @@ kbd {
 	}
 	.prose {
 		font-size: 15px;
-	}
-	.walkthrough {
-		padding: 1rem;
 	}
 	.start-paths > div {
 		grid-template-columns: 1fr;
