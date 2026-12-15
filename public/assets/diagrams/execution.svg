@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 376" role="img" aria-labelledby="title desc">
+  <title id="title">Where a Task runs</title>
+  <desc id="desc">The CLI or dashboard submits a Task to Kubernetes. The workload controller requests a DevWorkspace in the enrolled namespace. The namespace controller prepares access separately. Che or Dev Spaces and the DevWorkspace Operator provision the agent's checkout.</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#59614a"/></marker>
+    <style>text{font:14px system-ui,sans-serif;fill:#404449;text-anchor:middle}.name{font-size:16px;font-weight:600;fill:#1a1b1e}.box{fill:#fff;stroke:#a8abb0}.edge{fill:none;stroke:#59614a;stroke-width:1.6;marker-end:url(#end)}</style>
+  </defs>
+  <text class="name" x="224" y="18">CLI or Mission Control</text>
+  <path class="edge" d="M224 26V56"/>
+  <text x="289" y="46">submit Task</text>
+  <rect x="3" y="59" width="442" height="313" rx="12" fill="#f5f6f7" stroke="#c8cbd0"/>
+  <text class="name" x="224" y="85">Kubernetes API</text>
+  <path class="edge" d="M224 95H114V121"/>
+  <path class="edge" d="M224 95H334V121"/>
+  <rect class="box" x="14" y="124" width="200" height="66" rx="6"/>
+  <rect class="box" x="234" y="124" width="200" height="66" rx="6"/>
+  <text class="name" x="114" y="149">Workload controller</text>
+  <text x="114" y="172">Resolves the Agent</text>
+  <text class="name" x="334" y="149">Namespace controller</text>
+  <text x="334" y="172">Prepares enrollment</text>
+  <path class="edge" d="M114 190V238"/><path class="edge" d="M334 190V238"/>
+  <text x="61" y="218">requests</text><text x="387" y="218">grants</text>
+  <rect x="14" y="241" width="420" height="118" rx="7" fill="#f3f6db" stroke="#909a44"/>
+  <text class="name" x="114" y="266">DevWorkspace</text><text class="name" x="334" y="266">Scoped access</text>
+  <path d="M30 281H418" stroke="#b6bf86"/>
+  <text x="224" y="305">Che or Dev Spaces + DevWorkspace Operator</text>
+  <text class="name" x="224" y="335">Checkout and agent in the target namespace</text>
+</svg>

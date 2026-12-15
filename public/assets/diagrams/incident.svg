@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 286" role="img" aria-labelledby="title desc">
+  <title id="title">Approval separates alert handling from coding work</title>
+  <desc id="desc">The alert receiver manages an issue. An authorized person approves it with a label and comment. A second receiver creates a Task. Resolution closes the issue, not the Task.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#59614a"/></marker>
+    <style>text{font:15px system-ui,sans-serif;fill:#424549;text-anchor:middle}.name{font-weight:600;font-size:16px;fill:#191b1d}.edge{fill:none;stroke:#59614a;stroke-width:1.7;marker-end:url(#arrow)}rect{stroke:#adb0b5;fill:#f7f8f9}</style>
+  </defs>
+  <text class="name" x="220" y="17">Alertmanager</text><path class="edge" d="M220 25V59"/>
+  <text x="299" y="46">Alert receiver</text>
+  <rect x="110" y="62" width="220" height="44" rx="6"/><text class="name" x="220" y="90">GitHub issue</text>
+  <path class="edge" d="M220 106V124H96V164"/><path class="edge" d="M220 124H328V164"/>
+  <text x="46" y="149">Resolved</text><text x="247" y="149">Human approval</text>
+  <rect x="3" y="167" width="186" height="60" rx="6"/><text class="name" x="96" y="191">Close issue</text><text x="96" y="213">No Task cancellation</text>
+  <rect x="217" y="167" width="220" height="60" rx="6" style="fill:#f3f6db;stroke:#909a44"/>
+  <text class="name" x="327" y="191">Label + comment</text><text x="327" y="213">Webhook receiver</text>
+  <path class="edge" d="M327 227V258"/><text class="name" x="327" y="280">Autocode Task</text>
+</svg>

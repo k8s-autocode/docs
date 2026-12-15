@@ -75,7 +75,7 @@ The namespace-local `autocode` workspace configuration must preserve persistent 
 
 ## Configure credentials and launch
 
-No model credential or provider is needed for [the first developer Task](/v1.12/getting-started/developer/). Apply only its `readme-check` Runtime/Agent prerequisites if the developer lacks configuration-write permission.
+No model credential or provider is needed for [the installation check](/v1.12/operations/verify-installation/). Apply only its `readme-check` Runtime/Agent prerequisites if the developer lacks configuration-write permission.
 
 For real Codex work, complete the [optional provider preparation and codex-coder prerequisites](/v1.12/getting-started/administrator/#install-provider-entries-in-the-existing-registry) before launching. Never store credentials in Runtime parameters. Shared/headless namespaces must not blanket-mount personal Secrets. Watched mount changes can restart Pods and destroy tmux; finish or cancel Tasks before changes.
 

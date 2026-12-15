@@ -3,7 +3,7 @@ title: Choose your next workflow
 description: Move from the sample repository to your own project, tools and review process.
 ---
 
-If you haven't run anything yet, start with [the README check](/v1.12/getting-started/developer/). After it succeeds, change one thing at a time so you can tell a checkout problem from a tool or login problem.
+[Try a fix locally](/v1.12/getting-started/developer/) or [sign in to your cluster](/v1.12/getting-started/login/). You can [submit from Mission Control](/v1.12/guides/dashboard/) without writing a manifest.
 
 ## Work on your own repository
 
@@ -26,6 +26,8 @@ If you haven't run anything yet, start with [the README check](/v1.12/getting-st
 - **Start an interactive agent automatically.** Use a [compatible interactive command](/v1.12/guides/runtime-authoring/#interactive-agent-launch) and [Workspace launch mode](/v1.12/concepts/persistent-workspaces/#switch-a-prepared-shell-to-an-interactive-agent), not a one-shot command that expects a prompt.
 
 ## Connect other tools
+
+[Choose an integration](/v1.12/guides/integrations/) to turn approved GitHub issues into Tasks, route alerts or grant restricted Git and model access.
 
 There are two directions for Model Context Protocol (MCP). To give a coding agent **access to another tool**, [configure an MCP server in its environment](/v1.12/concepts/artifacts-and-mcp/#mcp-servers). To let an external client **send work to Autocode**, [deploy the Autocode MCP service](/v1.12/guides/mcp/). Neither is required for a normal Task.
 

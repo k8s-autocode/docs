@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" role="img" aria-labelledby="title desc">
+  <title id="title">One Agent, two independent checkouts</title>
+  <desc id="desc">A Runtime and optional Environment define an Agent. Either a Task or a Workspace may select it. Neither uses the other's checkout.</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#60664a"/></marker>
+    <style>text{font:15px system-ui,sans-serif;fill:#46484c;text-anchor:middle}.title{font-weight:600;font-size:17px;fill:#1a1b1e}rect{fill:#f6f7f8;stroke:#abb0b5}path.link{stroke:#60664a;stroke-width:1.75;fill:none;marker-end:url(#end)}</style>
+  </defs>
+  <rect x="2" y="2" width="204" height="66" rx="6"/><rect x="234" y="2" width="204" height="66" rx="6" stroke-dasharray="5 3"/>
+  <text class="title" x="104" y="28">Runtime</text><text x="104" y="51">Launch and finish</text>
+  <text class="title" x="336" y="28">Environment</text><text x="336" y="51">Optional tools and files</text>
+  <path class="link" d="M104 68V88H220V108"/><path d="M336 68V88H220" fill="none" stroke="#60664a" stroke-width="1.75" stroke-dasharray="5 3"/>
+  <rect x="102" y="111" width="236" height="56" rx="6" style="fill:#f3f6db;stroke:#849033"/>
+  <text class="title" x="220" y="134">Agent</text><text x="220" y="154">Reusable configuration</text>
+  <path class="link" d="M220 167V189H104V209"/><path class="link" d="M220 189H336V209"/>
+  <rect x="2" y="212" width="204" height="66" rx="6"/><rect x="234" y="212" width="204" height="66" rx="6"/>
+  <text class="title" x="104" y="238">Task</text><text x="104" y="261">One finite run</text>
+  <text class="title" x="336" y="238">Workspace</text><text x="336" y="261">Persistent checkout</text>
+</svg>

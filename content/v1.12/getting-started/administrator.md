@@ -66,7 +66,7 @@ kubectl get autocodeagent readme-check -n "$WORKSPACE_NAMESPACE"
 
 These create Runtime `readme-check` and Agent `readme-check`. No Environment, provider registry entry or model credential is needed. The same setup supports [the first interactive shell](/v1.12/getting-started/first-workspace/).
 
-Hand the namespace name to its intended developer and have them follow [Run your first Task](/v1.12/getting-started/developer/) using their normal identity, **not your administrator kubeconfig**. Their existing RBAC must allow the Task operations in that walkthrough, reading the referenced Runtime/Agent and the workspace resources used for diagnostics. Terminal attachment separately needs namespace-scoped Pod exec authorization; Che browser access uses the real Che user identity. Do not grant cluster-admin to make the walkthrough pass. Verify that an unrelated user remains denied.
+Give the developer their namespace and [login instructions](/v1.12/getting-started/login/). Have them [verify the installation](/v1.12/operations/verify-installation/) with their own identity, **not your administrator kubeconfig**. Allow Task operations in that walkthrough and read access to the named Runtime, Agent and diagnostic resources. Terminal attachment separately needs namespace-scoped Pod exec authorization; Che browser access uses the real Che user identity. Do not grant cluster-admin to make the walkthrough pass. Verify that an unrelated user remains denied.
 
 This first Task checks checkout, workspace startup, execution and completion without model access. It does not validate provider authentication, sandboxing or persistent interactive attachment.
 

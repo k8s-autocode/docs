@@ -1,15 +1,15 @@
 ---
-title: Run a coding agent
+title: Ask Codex about a repository
 description: Ask Codex to read the sample repository, watch it work and check how the Task finished.
 ---
 
-In [your first Task](/v1.12/getting-started/developer/), Git looked for an exact string. Now you'll use the same repository and commit, but give Codex a question in plain language. The request asks for no edits or publication.
+Use this read-only exercise to check model access and process completion on the public documentation repository. For a change you can save and test, [review an agent’s patch](/v1.12/guides/review-changes/) instead.
 
 ## Before you begin
 
 This run **can incur model charges**. Confirm that your administrator has [configured Codex for new Tasks](/v1.12/getting-started/administrator/#install-provider-entries-in-the-existing-registry), including private authentication, model access and a working sandbox. Logging in on your laptop or in a different Workspace isn't sufficient. Use an account without Git write access for this exercise. A prompt isn't a permission boundary.
 
-Use your enrolled namespace from the first exercise. Check the Agent:
+[Log in and set your namespace](/v1.12/getting-started/login/). Check the Agent:
 
 ```sh
 : "${WORKSPACE_NAMESPACE:?Set your enrolled namespace}"

@@ -4,7 +4,7 @@ description: "Observe, attach, complete, cancel and recover finite coding tasks 
 ---
 
 For the terminal workflow, [start a Task and retrieve its changes with autocodectl](/v1.12/operations/task-cli/). This page covers the underlying lifecycle, editor takeover, Kubernetes commands and optional authenticated interaction. Check [platform evidence](/v1.12/operations/platforms/) for validation boundaries.
-For a first run without a model, [check a README](/v1.12/getting-started/developer/). Before using a coding agent, [set up the tool and its credentials](/v1.12/guides/providers/).
+To test execution without a model, [verify the installation](/v1.12/operations/verify-installation/). Before using a coding agent, [set up the tool and its credentials](/v1.12/guides/providers/).
 
 For persistent experimentation rather than finite Task execution, use the
 [Workspace operations guide](/v1.12/concepts/persistent-workspaces/); browser

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" role="img" aria-labelledby="title desc">
+  <title id="title">Fetch before you finish</title>
+  <desc id="desc">The agent edits a remote checkout while the Task is running. Fetch a patch, then test locally. Request completion if accepted or cancel if rejected.</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#565c42"/></marker>
+    <style>text{font:15px system-ui,sans-serif;fill:#424549;text-anchor:middle}.name{font-weight:600;font-size:16px;fill:#191b1d}.edge{fill:none;stroke:#565c42;stroke-width:1.7;marker-end:url(#end)}rect{stroke:#abaeb3;fill:#f7f8f9}</style>
+  </defs>
+  <rect x="2" y="2" width="436" height="104" rx="9" style="fill:#f3f6db;stroke:#909a44"/>
+  <text class="name" x="220" y="28">On the cluster · Manual Task</text>
+  <text x="72" y="72">Submit</text><path class="edge" d="M108 67H148"/>
+  <text x="220" y="72">Agent edits</text><path class="edge" d="M284 67H320"/>
+  <text x="376" y="60">Waits for</text><text x="376" y="80">review</text>
+  <path class="edge" d="M376 106V146H286"/>
+  <text x="314" y="130">Fetch patch</text>
+  <text class="name" x="213" y="151">Test locally</text>
+  <path class="edge" d="M213 162V178H102V218"/><path class="edge" d="M213 178H338V218"/>
+  <text x="154" y="204">Accept</text><text x="289" y="204">Reject</text>
+  <rect x="2" y="221" width="202" height="46" rx="6"/><rect x="236" y="221" width="202" height="46" rx="6"/>
+  <text class="name" x="103" y="250">Request completion</text><text class="name" x="337" y="250">Cancel Task</text>
+</svg>

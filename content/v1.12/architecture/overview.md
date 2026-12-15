@@ -5,6 +5,8 @@ description: "Trace ownership, workspace assembly, reconciliation and completion
 
 ## Responsibilities
 
+![A user submits work to Kubernetes. The workload controller requests a DevWorkspace, while a separate namespace controller prepares permissions and configuration. The workspace platform starts the checkout and agent.](/assets/diagrams/execution.svg)
+
 Independent providers package tools and publish registry assets. Che/Dev Spaces owns the installed registry, editor definitions, security, native DevWorkspace lifecycle and storage. Autocode consumes those installed inputs, generates DevWorkspaces and owns invocation, request orchestration, bounded state/recovery, artifact delivery and result policy. There is no provider-specific orchestration driver or second registry.
 
 The workload controller discovers execution CRs, Namespaces and DevWorkspaces cluster-wide, then gates sensitive work on live namespace enrollment/readiness and namespace-local permissions. A separate privileged namespace controller manages enrollment scaffolding. Leader Leases and administrator policy remain installation-local. Task admission reservations are namespace-local and include Starting and Running requests.

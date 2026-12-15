@@ -20,6 +20,8 @@ All execution resources and their references are namespace-local. Enrollment doe
 
 ## Choose a Task or Workspace
 
+![A Runtime and optional Environment define one Agent. A Task uses it for a finite run and a Workspace uses it for an independent persistent checkout.](/assets/diagrams/resources.svg)
+
 Use a [Task](/v1.12/operations/tasks/) when completion, timeout, queueing and Git result inspection matter. Use a [Workspace](/v1.12/concepts/persistent-workspaces/) to experiment, start tools manually or preserve a human-owned checkout. Tasks cannot target an existing Workspace. Without instructions the default is a managed shell; set `spec.launchMode: Agent` to launch interactively instead; a Task always requires instructions.
 
 ## Follow one execution

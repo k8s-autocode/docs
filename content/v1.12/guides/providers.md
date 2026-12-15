@@ -1,7 +1,33 @@
 ---
-title: "Configure coding providers"
-description: "Use installed OMP, Codex, OpenCode or Claude tools without a second registry or manual agent bootstrap."
+title: Choose and configure an agent
+description: Find the Agents you can use and see how OMP, Codex, OpenCode, Claude and custom tools are configured.
 ---
+
+## Find what you can run
+
+An **Agent** is a named configuration in your namespace. Its **Runtime** tells Autocode what command to run. The four examples below are not an allowlist, and installing Autocode does not install any of them.
+
+1. [Sign in](/v1.12/getting-started/login/) and choose the namespace where you will submit work.
+2. In Mission Control, open **Tasks → Create Task → Agent**. Or list the configurations from your terminal:
+
+   ```sh
+   kubectl get autocodeagents -n "$WORKSPACE_NAMESPACE" \
+     -o custom-columns=AGENT:.metadata.name,RUNTIME:.spec.runtimeRef,ENVIRONMENT:.spec.environmentRef
+   kubectl get autocoderuntimes -n "$WORKSPACE_NAMESPACE" \
+     -o custom-columns=RUNTIME:.metadata.name,TOOL:.spec.tool.providerID,FINISH:.spec.completionStrategy
+   ```
+
+3. Match the Runtime names. Submit the **Agent name**, not the tool ID. A missing tool ID can mean the executable is already in the image. If listing is forbidden, ask for a specific approved Agent name and permission to read it. An empty list means no Agents are configured here.
+
+| Example | Runtime | When to use it |
+| --- | --- | --- |
+| [OMP](#omp) | `omp` | Interactive edits with manual review before completion |
+| [Codex](#codex) | `codex` | A noninteractive request ending on process exit |
+| [OpenCode](#opencode-and-claude) | `opencode` | A configured Chat Completions endpoint |
+| [Claude](#opencode-and-claude) | `claude` | A configured Anthropic Messages endpoint |
+| [Another CLI](/v1.12/guides/runtime-authoring/) | Your Runtime | Define launch arguments and completion for a compatible tool in the registry or image |
+
+The completion behavior belongs to the example Runtime, not the brand of the tool. A configured Agent is not proof of working model credentials. For OMP with centrally managed provider login, see [the gateway integration](/v1.12/guides/omp-gateway/) before selecting a tool version.
 
 ## Administrator preparation
 

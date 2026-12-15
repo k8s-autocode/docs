@@ -1,0 +1,20 @@
+apiVersion: autocode.k8s-autocode.dev/v1alpha1
+kind: AutocodeTask
+metadata:
+  name: mobile-viewport
+spec:
+  agentRef: omp-coder
+  source:
+    repository: https://github.com/octocat/Spoon-Knife.git
+    revision: d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9
+  instructions: >-
+    The page looks zoomed out on phones. In index.html add a viewport
+    meta tag with width=device-width and initial-scale=1. In styles.css
+    cap #octocat and p at max-width: 100% to avoid horizontal scrolling.
+    Preserve zoom and content. Do not commit or push. Wait for review.
+  timeout: 30m
+  workspaceRetention: Never
+  completionPolicy:
+    changes: Required
+    pullRequest: Optional
+    gitMode: Agent
